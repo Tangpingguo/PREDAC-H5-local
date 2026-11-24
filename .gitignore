@@ -1,0 +1,14 @@
+.conda-env/
+.conda-env.partial/
+.test-env/
+.venv/
+/tmp/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+results/*
+!results/.gitkeep

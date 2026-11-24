@@ -1,0 +1,17 @@
+"""Access files bundled with the package."""
+
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
+
+MODEL_PATH = DATA_DIR / "rf_model.pkl"
+METADATA_PATH = DATA_DIR / "metadata.json"
+FEATURE_IMPORTANCE_PATH = DATA_DIR / "feature_importance.csv"
+VACCINE_FASTA = DATA_DIR / "vaccine_H5N1.fasta"
+STANDARD_FASTA = DATA_DIR / "standardSeq_H5N1.fasta"
+
+
+def require_data_file(path: Path) -> Path:
+    if not path.is_file():
+        raise FileNotFoundError(f"packaged data file is missing: {path}")
+    return path

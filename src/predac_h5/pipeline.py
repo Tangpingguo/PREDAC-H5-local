@@ -1,0 +1,286 @@
+"""End-to-end local prediction pipeline."""
+
+from __future__ import annotations
+
+import shutil
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+import networkx as nx
+
+from . import __version__
+from .alignment import align_records, load_aligned_vaccines
+from .analysis import (
+    choose_context_vaccines,
+    collect_warnings,
+    reference_summary,
+    score_context_pairs,
+    score_query_vaccines,
+)
+from .io import (
+    disambiguate_query_names,
+    load_vaccines,
+    read_queries,
+    select_vaccines,
+    write_fasta,
+)
+from .model import RandomForestModel
+from .plotting import (
+    plot_closest_vaccines,
+    plot_network,
+    plot_reference_fraction,
+)
+from .report import write_csv, write_json, write_legacy_tables, write_report
+from .tree import build_tree, draw_tree, write_newick
+
+MAX_QUERY_SEQUENCES = 2000
+
+
+def run_batch(
+    input_path: str | Path,
+    output_root: str | Path = "results",
+    *,
+    name: str | None = None,
+    vaccines: str | None = None,
+    top_candidates: int = 5,
+    prealigned: bool = False,
+    skip_tree: bool = False,
+    max_network_nodes: int = 120,
+    overwrite: bool = False,
+) -> Path:
+    input_path = Path(input_path).expanduser().resolve()
+    output_root = Path(output_root).expanduser().resolve()
+    run_name = name or datetime.now().strftime("%Y%m%d-%H%M%S")
+    if (
+        run_name in {".", ".."}
+        or Path(run_name).name != run_name
+        or any(character in run_name for character in "\\/:*?\"<>|")
+    ):
+        raise ValueError("run name must be a plain file name")
+    run_dir = output_root / run_name
+    if run_dir.exists():
+        if not overwrite:
+            raise FileExistsError(
+                f"result directory already exists: {run_dir}; use --overwrite"
+            )
+
+    queries = read_queries(input_path)
+    if len(queries) > MAX_QUERY_SEQUENCES:
+        raise ValueError(
+            f"batch input is limited to {MAX_QUERY_SEQUENCES} query sequences"
+        )
+    if top_candidates < 1:
+        raise ValueError("top_candidates must be at least 1")
+    if max_network_nodes < 1:
+        raise ValueError("max_network_nodes must be at least 1")
+    vaccine_records = load_vaccines()
+    queries = disambiguate_query_names(
+        queries, [record.name for record in vaccine_records]
+    )
+    selected = select_vaccines(vaccine_records, vaccines)
+
+    template_aligned, alignment_methods = align_records(
+        queries, prealigned=prealigned
+    )
+    aligned_vaccines = load_aligned_vaccines(vaccine_records)
+    aligned = {**aligned_vaccines, **template_aligned}
+
+    model = RandomForestModel()
+    all_candidates, closest, top_rows = score_query_vaccines(
+        model,
+        queries,
+        vaccine_records,
+        template_aligned,
+        aligned_vaccines,
+        top_n=top_candidates,
+    )
+    references = choose_context_vaccines(
+        queries, vaccine_records, closest, selected
+    )
+    pair_rows = score_context_pairs(
+        model, queries, references, aligned
+    )
+    reference_rows = reference_summary(queries, references, pair_rows)
+    warnings = collect_warnings(queries, closest)
+
+    tables_dir = run_dir / "tables"
+    data_dir = run_dir / "data"
+    figures_dir = run_dir / "figures"
+    inputs_dir = run_dir / "inputs"
+    if run_dir.exists():
+        shutil.rmtree(run_dir)
+    for directory in (tables_dir, data_dir, figures_dir, inputs_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    write_fasta(
+        inputs_dir / "queries.fasta",
+        [(record.name, record.sequence) for record in queries],
+    )
+    write_fasta(
+        data_dir / "aligned_sequences.fasta",
+        [(record.name, template_aligned[record.uid]) for record in queries],
+    )
+
+    closest_fields = [
+        "query",
+        "closest_vaccine",
+        "relationship",
+        "probability",
+        "odds_ratio",
+        "amino_acid_differences",
+        "substitutions",
+    ]
+    candidate_fields = [
+        "query",
+        "rank",
+        "virus2",
+        "relationship",
+        "probability",
+        "odds_ratio",
+        "amino_acid_differences",
+        "substitutions",
+    ]
+    all_candidate_fields = [
+        "virus1",
+        "virus2",
+        "relationship",
+        "probability",
+        "odds_ratio",
+        "amino_acid_differences",
+        "substitutions",
+    ]
+    pair_fields = [
+        "virus1",
+        "virus2",
+        "role1",
+        "role2",
+        "relationship",
+        "probability",
+        "odds_ratio",
+        "amino_acid_differences",
+        "substitutions",
+    ]
+    reference_fields = [
+        "reference",
+        "query_count",
+        "variant_count",
+        "variant_fraction",
+        "variant_queries",
+    ]
+    write_csv(tables_dir / "closest_vaccine.csv", closest, closest_fields)
+    write_csv(
+        tables_dir / "top_vaccine_candidates.csv", top_rows, candidate_fields
+    )
+    write_csv(
+        tables_dir / "all_query_vaccine_scores.csv",
+        all_candidates,
+        all_candidate_fields,
+    )
+    write_csv(tables_dir / "antigenic_pairs.csv", pair_rows, pair_fields)
+    write_csv(
+        tables_dir / "reference_summary.csv", reference_rows, reference_fields
+    )
+
+    graph = nx.Graph()
+    for record in [*queries, *references]:
+        graph.add_node(
+            record.name,
+            role=record.role,
+            shape="TRIANGLE" if record.role == "vaccine" else "ELLIPSE",
+        )
+    for row in pair_rows:
+        graph.add_edge(
+            row["virus1"],
+            row["virus2"],
+            relationship=row["relationship"],
+            probability=f"{row['probability']:.6f}",
+            odds_ratio=f"{row['odds_ratio']:.6f}",
+            amino_acid_differences=row["amino_acid_differences"],
+            substitutions=" ".join(row["substitutions"]),
+        )
+    nx.write_graphml(graph, data_dir / "network.graphml")
+
+    tree = None
+    if not skip_tree:
+        tree = build_tree([*queries, *references], aligned)
+        write_newick(tree, data_dir / "tree.nwk")
+
+    figures = {
+        "Antigenic relationship network": "figures/network.png",
+        "Closest vaccine by odds ratio": "figures/closest_vaccine.png",
+        "Variant fraction by reference": "figures/reference_fraction.png",
+    }
+    if tree is not None:
+        figures["Neighbor-joining tree"] = "figures/tree.png"
+    plot_network(
+        pair_rows,
+        queries,
+        references,
+        figures_dir / "network.png",
+        max_nodes=max_network_nodes,
+    )
+    plot_closest_vaccines(closest, figures_dir / "closest_vaccine.png")
+    plot_reference_fraction(
+        reference_rows, figures_dir / "reference_fraction.png"
+    )
+    draw_tree(tree, figures_dir / "tree.png")
+
+    write_legacy_tables(
+        run_dir / "legacy", pair_rows, closest, reference_rows
+    )
+    shutil.copy2(data_dir / "network.graphml", run_dir / "legacy" / "network.graphml")
+    if tree is not None:
+        shutil.copy2(data_dir / "tree.nwk", run_dir / "legacy" / "tree.nwk")
+
+    summary = {
+        "software_version": __version__,
+        "run_name": run_name,
+        "completed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "input_file": input_path.name,
+        "query_count": len(queries),
+        "vaccine_catalogue": len(vaccine_records),
+        "selected_vaccines": [record.name for record in selected],
+        "context_references": len(references),
+        "candidate_pairs": len(all_candidates),
+        "context_pairs": len(pair_rows),
+        "candidate_result_counts": dict(
+            Counter(row["relationship"] for row in all_candidates)
+        ),
+        "context_result_counts": dict(
+            Counter(row["relationship"] for row in pair_rows)
+        ),
+        "alignment_summary": {
+            "query_methods": dict(Counter(alignment_methods.values())),
+            "vaccine_method": "packaged aligned sequences",
+        },
+        "tree_method": (
+            "Neighbor joining from pairwise HA1 p-distances"
+            if tree is not None
+            else "not generated"
+        ),
+        "model": model.info(),
+        "warnings": warnings,
+        "outputs": {
+            "report": "report.html",
+            "closest_vaccine": "tables/closest_vaccine.csv",
+            "pairwise_relationships": "tables/antigenic_pairs.csv",
+            "network": "data/network.graphml",
+            "tree": "data/tree.nwk" if tree is not None else None,
+            "figures": "figures/",
+            "legacy_tables": "legacy/",
+        },
+    }
+    write_json(data_dir / "run_summary.json", summary)
+    write_report(
+        run_dir,
+        run_name=run_name,
+        summary=summary,
+        closest=closest,
+        top_candidates=top_rows,
+        pair_rows=pair_rows,
+        reference_rows=reference_rows,
+        warnings=warnings,
+        figures=figures,
+    )
+    return run_dir
