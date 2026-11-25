@@ -21,6 +21,7 @@ def _run(args: argparse.Namespace) -> int:
         top_candidates=args.top_candidates,
         prealigned=args.prealigned,
         skip_tree=args.skip_tree,
+        phyml_executable=args.phyml,
         max_network_nodes=args.max_network_nodes,
         overwrite=args.overwrite,
     )
@@ -85,7 +86,12 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "--skip-tree",
         action="store_true",
-        help="skip the neighbor-joining tree",
+        help="skip phylogenetic tree generation",
+    )
+    run_parser.add_argument(
+        "--phyml",
+        metavar="PATH",
+        help="path to PhyML; defaults to PREDAC_H5_PHYML or PATH",
     )
     run_parser.add_argument(
         "--max-network-nodes",

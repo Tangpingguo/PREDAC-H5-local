@@ -1,6 +1,10 @@
 import csv
 from html.parser import HTMLParser
 
+import networkx as nx
+import pytest
+
+import predac_h5.pipeline as pipeline
 from predac_h5.pipeline import run_batch
 
 
@@ -15,12 +19,13 @@ class _LinkCollector(HTMLParser):
                 self.links.append(value)
 
 
-def test_batch_writes_report_tables_and_figures(tmp_path):
+def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
     run_dir = run_batch(
         "examples/example_queries.fasta",
         tmp_path,
         name="example",
         vaccines="A/Turkey/Turkey/1/2005,A/Vietnam/1203/2004",
+        phyml_executable=fake_phyml,
     )
 
     expected = [
@@ -39,8 +44,12 @@ def test_batch_writes_report_tables_and_figures(tmp_path):
         "figures/tree.png",
         "figures/tree.svg",
         "data/network.graphml",
+        "data/all_relationships.graphml",
         "data/tree.nwk",
         "data/run_summary.json",
+        "assets/cytoscape.min.js",
+        "assets/echarts.min.js",
+        "assets/phyd3.min.js",
     ]
     for relative_path in expected:
         assert (run_dir / relative_path).is_file(), relative_path
@@ -57,6 +66,24 @@ def test_batch_writes_report_tables_and_figures(tmp_path):
     parser.feed((run_dir / "report.html").read_text(encoding="utf-8"))
     for link in parser.links:
         assert (run_dir / link).is_file(), link
+
+    report = (run_dir / "report.html").read_text(encoding="utf-8")
+    assert "Antigenic correlation network" in report
+    assert "Antigenic variants to the reference strains" in report
+    assert "Antigenic and genetic relationship" in report
+    assert "The predicted closest vaccine strain" in report
+    assert "Phylogenetic tree" in report
+    assert '<span style="color:#ff0000">' in report
+
+    network = nx.read_graphml(run_dir / "data/network.graphml")
+    assert network.number_of_edges() > 0
+    assert {
+        data["relationship"] for _, _, data in network.edges(data=True)
+    } == {"Similar"}
+    complete_network = nx.read_graphml(
+        run_dir / "data/all_relationships.graphml"
+    )
+    assert complete_network.number_of_edges() > network.number_of_edges()
 
 
 def test_skip_tree_mode_has_no_broken_tree_link(tmp_path):
@@ -94,3 +121,18 @@ def test_csv_input_runs_without_tree(tmp_path):
     with (run_dir / "tables/closest_vaccine.csv").open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     assert [row["query"] for row in rows] == ["short-a", "short-b"]
+
+
+def test_missing_phyml_fails_before_writing_results(tmp_path, monkeypatch):
+    def missing(_):
+        raise FileNotFoundError("PhyML was not found")
+
+    monkeypatch.setattr(pipeline, "find_phyml", missing)
+    output_root = tmp_path / "results"
+    with pytest.raises(FileNotFoundError, match="PhyML"):
+        run_batch(
+            "examples/example_queries.fasta",
+            output_root,
+            name="missing-phyml",
+        )
+    assert not (output_root / "missing-phyml").exists()

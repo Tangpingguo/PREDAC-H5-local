@@ -31,6 +31,17 @@ each context reference strain.
 - `network.png`: query-reference relationship graph.
 - `closest_vaccine.png`: odds ratio for the closest vaccine of each query.
 - `reference_fraction.png`: percentage of variant predictions per reference.
-- `tree.png`: neighbor-joining tree built from HA1 p-distances.
+- `tree.png`: PhyML maximum-likelihood tree.
 
 The PNG files are 240 dpi; matching SVG files are included for editing.
+
+## Interactive report
+
+`report.html` mirrors the five result tabs used by the PREDAV-H5 website:
+antigenic network, variants against reference strains, pairwise relationships,
+closest vaccine strains, and phylogenetic tree. Required JavaScript and CSS
+are copied to `assets/`, so the report works offline.
+
+The website-compatible network uses `data/network.graphml`, which contains
+only predicted Similar edges. Complete scores are available in
+`data/all_relationships.graphml`.

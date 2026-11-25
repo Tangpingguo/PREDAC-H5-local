@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "predac-h5-local"
-version = "1.0.0"
+version = "1.1.0"
 description = "Batch prediction of H5N1 antigenic variants with the PREDAC-H5 random forest model"
 readme = "README.md"
 requires-python = ">=3.10,<3.12"
 license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_LICENSES/*"]
 authors = [{name = "PREDAC-H5 contributors"}]
 keywords = ["influenza", "H5N1", "antigenic variant", "random forest"]
 dependencies = [
@@ -35,6 +36,8 @@ predac_h5 = [
   "data/*.pkl",
   "data/*.csv",
   "data/*.fasta",
+  "assets/*.css",
+  "assets/*.js",
 ]
 
 [tool.pytest.ini_options]

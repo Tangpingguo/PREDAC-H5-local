@@ -1,6 +1,7 @@
 name: predac-h5
 channels:
   - conda-forge
+  - bioconda
 dependencies:
   - python=3.11
   - numpy=1.26
@@ -9,4 +10,5 @@ dependencies:
   - matplotlib-base>=3.7
   - networkx>=3.1
   - biopython>=1.81
+  - phyml=3.2
   - pytest>=7

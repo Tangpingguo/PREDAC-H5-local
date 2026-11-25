@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Cite this software together with the PREDAC-H5 model publication."
 title: "PREDAC-H5 local"
-version: 1.0.0
-date-released: 2026-11-24
+version: 1.1.0
+date-released: 2026-11-25
 license: MIT
 type: software
 authors:

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
+ASSET_DIR = Path(__file__).resolve().parent / "assets"
 
 MODEL_PATH = DATA_DIR / "rf_model.pkl"
 METADATA_PATH = DATA_DIR / "metadata.json"

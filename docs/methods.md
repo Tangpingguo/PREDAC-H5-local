@@ -43,8 +43,10 @@ The first candidate is reported as the closest vaccine.
 
 ## Tree and network
 
-The network figure shows query-reference pairs, with `Similar` and `Variant`
-edges distinguished by colour. The GraphML file retains all query-context
-pairs. The tree is a neighbor-joining tree calculated from pairwise p-distances
-over aligned, standard amino acid positions. It is a compact local
-visualization and is not a maximum-likelihood tree.
+The website-compatible network displays `Similar` edges in grey between input
+strains and reference strains. `network.graphml` contains the same edge set,
+while `all_relationships.graphml` retains every scored pair.
+
+The tree follows the website method and requires PhyML. A missing executable
+is reported as an error; it is never silently replaced by a different tree
+method. Use `--skip-tree` when a tree is not required.

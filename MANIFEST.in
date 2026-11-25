@@ -2,7 +2,10 @@ include LICENSE
 include CITATION.cff
 include DATA_NOTICE.md
 include README.md
+include THIRD_PARTY_NOTICES.md
+recursive-include THIRD_PARTY_LICENSES *.txt
 include environment.yml
 recursive-include docs *.md
 recursive-include src/predac_h5/data *.pkl *.json *.csv *.fasta
+recursive-include src/predac_h5/assets *.css *.js
 recursive-include examples *.fasta

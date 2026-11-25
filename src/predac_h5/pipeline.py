@@ -31,8 +31,9 @@ from .plotting import (
     plot_network,
     plot_reference_fraction,
 )
-from .report import write_csv, write_json, write_legacy_tables, write_report
-from .tree import build_tree, draw_tree, write_newick
+from .report import write_csv, write_json, write_legacy_tables
+from .tree import build_phyml_tree, draw_tree, find_phyml, write_newick
+from .web_report import write_report
 
 MAX_QUERY_SEQUENCES = 2000
 
@@ -46,6 +47,7 @@ def run_batch(
     top_candidates: int = 5,
     prealigned: bool = False,
     skip_tree: bool = False,
+    phyml_executable: str | Path | None = None,
     max_network_nodes: int = 120,
     overwrite: bool = False,
 ) -> Path:
@@ -98,6 +100,9 @@ def run_batch(
     references = choose_context_vaccines(
         queries, vaccine_records, closest, selected
     )
+    phyml = None
+    if not skip_tree and len(queries) + len(references) >= 3:
+        phyml = find_phyml(phyml_executable)
     pair_rows = score_context_pairs(
         model, queries, references, aligned
     )
@@ -182,37 +187,49 @@ def run_batch(
         tables_dir / "reference_summary.csv", reference_rows, reference_fields
     )
 
-    graph = nx.Graph()
+    all_graph = nx.Graph()
+    network_graph = nx.Graph()
     for record in [*queries, *references]:
-        graph.add_node(
-            record.name,
-            role=record.role,
-            shape="TRIANGLE" if record.role == "vaccine" else "ELLIPSE",
-        )
+        attributes = {
+            "role": record.role,
+            "shape": "TRIANGLE" if record.role == "vaccine" else "ELLIPSE",
+        }
+        all_graph.add_node(record.name, **attributes)
+        network_graph.add_node(record.name, **attributes)
     for row in pair_rows:
-        graph.add_edge(
+        attributes = {
+            "relationship": row["relationship"],
+            "probability": f"{row['probability']:.6f}",
+            "odds_ratio": f"{row['odds_ratio']:.6f}",
+            "amino_acid_differences": row["amino_acid_differences"],
+            "substitutions": " ".join(row["substitutions"]),
+        }
+        all_graph.add_edge(
             row["virus1"],
             row["virus2"],
-            relationship=row["relationship"],
-            probability=f"{row['probability']:.6f}",
-            odds_ratio=f"{row['odds_ratio']:.6f}",
-            amino_acid_differences=row["amino_acid_differences"],
-            substitutions=" ".join(row["substitutions"]),
+            **attributes,
         )
-    nx.write_graphml(graph, data_dir / "network.graphml")
+        if row["relationship"] == "Similar":
+            network_graph.add_edge(
+                row["virus1"], row["virus2"], **attributes
+            )
+    nx.write_graphml(network_graph, data_dir / "network.graphml")
+    nx.write_graphml(
+        all_graph, data_dir / "all_relationships.graphml"
+    )
 
     tree = None
+    resolved_tree_method = "not generated"
     if not skip_tree:
-        tree = build_tree([*queries, *references], aligned)
+        tree = build_phyml_tree(
+            [*queries, *references],
+            aligned,
+            executable=phyml,
+        )
+        if tree is not None:
+            resolved_tree_method = "PhyML maximum likelihood"
         write_newick(tree, data_dir / "tree.nwk")
 
-    figures = {
-        "Antigenic relationship network": "figures/network.png",
-        "Closest vaccine by odds ratio": "figures/closest_vaccine.png",
-        "Variant fraction by reference": "figures/reference_fraction.png",
-    }
-    if tree is not None:
-        figures["Neighbor-joining tree"] = "figures/tree.png"
     plot_network(
         pair_rows,
         queries,
@@ -254,11 +271,7 @@ def run_batch(
             "query_methods": dict(Counter(alignment_methods.values())),
             "vaccine_method": "packaged aligned sequences",
         },
-        "tree_method": (
-            "Neighbor joining from pairwise HA1 p-distances"
-            if tree is not None
-            else "not generated"
-        ),
+        "tree_method": resolved_tree_method,
         "model": model.info(),
         "warnings": warnings,
         "outputs": {
@@ -266,6 +279,7 @@ def run_batch(
             "closest_vaccine": "tables/closest_vaccine.csv",
             "pairwise_relationships": "tables/antigenic_pairs.csv",
             "network": "data/network.graphml",
+            "all_relationships": "data/all_relationships.graphml",
             "tree": "data/tree.nwk" if tree is not None else None,
             "figures": "figures/",
             "legacy_tables": "legacy/",
@@ -277,10 +291,9 @@ def run_batch(
         run_name=run_name,
         summary=summary,
         closest=closest,
-        top_candidates=top_rows,
         pair_rows=pair_rows,
         reference_rows=reference_rows,
         warnings=warnings,
-        figures=figures,
+        max_network_nodes=max_network_nodes,
     )
     return run_dir

@@ -1,8 +1,8 @@
 # PREDAC-H5 local
 
 Local batch implementation of the PREDAC-H5 2.0 random forest model for H5N1
-HA1 antigenic-variant prediction. It runs without PHP, Redis, Celery, MUSCLE or
-PhyML.
+HA1 antigenic-variant prediction. It runs without PHP, Redis, Celery or MUSCLE.
+PhyML is used for website-compatible phylogenetic tree output.
 
 ## Features
 
@@ -10,9 +10,10 @@ PhyML.
 - Comparison against the bundled catalogue of 38 H5N1 vaccine strains.
 - Closest vaccine, predicted probability, odds ratio, relationship and amino
   acid substitutions for every query.
-- Pairwise relationship tables, GraphML network, neighbor-joining tree and
+- A website-compatible interactive result page with Cytoscape network,
+  ECharts variant chart, paginated colored tables and phyd3 tree.
+- Pairwise relationship tables, GraphML networks, PhyML tree and
   publication-ready PNG/SVG figures.
-- Self-contained HTML report and CSV tables in a single result directory.
 
 ## Installation
 
@@ -61,7 +62,9 @@ strains in the pairwise analysis.
 
 The batch limit is 2,000 query sequences. Tree construction and the pairwise
 tables scale quadratically with the number of query sequences, so use
-`--skip-tree` for large batches when the tree is not required.
+`--skip-tree` for large batches when the tree is not required. Tree generation
+requires PhyML, which is included in the Conda environment. Use `--phyml PATH`
+or `PREDAC_H5_PHYML` to select an existing executable.
 
 Other commands:
 
@@ -88,6 +91,10 @@ Each run is written to `results/<run-name>/`:
 
 ```text
 report.html
+assets/
+  cytoscape.min.js
+  echarts.min.js
+  phyd3.min.js
 tables/
   closest_vaccine.csv
   top_vaccine_candidates.csv
@@ -102,6 +109,7 @@ figures/
 data/
   aligned_sequences.fasta
   network.graphml
+  all_relationships.graphml
   tree.nwk
   run_summary.json
 legacy/
@@ -114,8 +122,9 @@ legacy/
 ```
 
 The `legacy` files use tab-separated fields compatible with the historical web
-result format. The tree is a neighbor-joining tree calculated from HA1
-p-distances; it is not a PhyML maximum-likelihood tree.
+result format. `network.graphml` contains only the Similar edges displayed by
+the website, while `all_relationships.graphml` retains every scored pair. The
+Conda environment includes PhyML for website-compatible tree generation.
 
 ## Interpretation
 
@@ -132,6 +141,13 @@ subtypes without retraining and independent validation.
 ```bash
 pytest
 predac-h5 run -i examples/example_queries.fasta -o /tmp/predac-h5-test --name smoke
+```
+
+To use an existing PhyML executable outside Conda:
+
+```bash
+export PREDAC_H5_PHYML=/path/to/phyml
+predac-h5 run -i examples/example_queries.fasta -o results --name demo
 ```
 
 ## Citation
