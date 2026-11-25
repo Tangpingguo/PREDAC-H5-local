@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Iterable, Sequence
 
-from .resources import VACCINE_FASTA, require_data_file
+from .resources import REFERENCE_FASTA, REFERENCE_METADATA, require_data_file
 
 
 @dataclass(frozen=True)
@@ -17,6 +17,11 @@ class SequenceRecord:
     name: str
     sequence: str
     role: str
+    subtype: str = ""
+    clade: str = ""
+    source: str = ""
+    legacy_name: str = ""
+    legacy_accession: str = ""
 
 
 def clean_sequence(sequence: str) -> str:
@@ -131,19 +136,84 @@ def _read_sequence_table(path: Path) -> list[tuple[str, str]]:
         ]
 
 
-def load_vaccines() -> list[SequenceRecord]:
-    rows = read_fasta(require_data_file(VACCINE_FASTA))
+def load_references() -> list[SequenceRecord]:
+    fasta_rows = read_fasta(require_data_file(REFERENCE_FASTA))
+    metadata_path = require_data_file(REFERENCE_METADATA)
+    with metadata_path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames:
+            raise ValueError(f"missing header in {metadata_path}")
+        columns = {name.strip().casefold(): name for name in reader.fieldnames}
+        required = {
+            header: columns.get(header)
+            for header in (
+                "virus",
+                "subtype",
+                "clade",
+                "is_vaccine",
+                "source",
+                "legacy_name",
+                "legacy_accession",
+            )
+        }
+        if any(column is None for column in required.values()):
+            raise ValueError(
+                f"{metadata_path} does not contain the expected columns"
+            )
+        metadata_rows = list(reader)
+
+    if len(fasta_rows) != len(metadata_rows):
+        raise ValueError(
+            f"{len(metadata_rows)} metadata rows but "
+            f"{len(fasta_rows)} reference FASTA records"
+        )
+
     records = []
-    for index, (name, sequence) in enumerate(rows, start=1):
+    seen_names = set()
+    for index, ((fasta_name, sequence), row) in enumerate(
+        zip(fasta_rows, metadata_rows), start=1
+    ):
+        name = row[required["virus"]].strip()
+        if name != fasta_name:
+            raise ValueError(
+                "reference metadata and FASTA records are not in the same order: "
+                f"{name!r} != {fasta_name!r}"
+            )
+        key = normalize_name(name)
+        if key in seen_names:
+            raise ValueError(f"duplicate reference name: {name}")
+        seen_names.add(key)
+
+        subtype = row[required["subtype"]].strip().rstrip("|")
+        clade = row[required["clade"]].strip()
+        vaccine_value = row[required["is_vaccine"]].strip()
+        if vaccine_value not in {"0", "1"}:
+            raise ValueError(
+                f"invalid is_vaccine value for {name}: {vaccine_value!r}"
+            )
+        if not subtype:
+            raise ValueError(f"missing subtype for {name}")
+        if not clade:
+            raise ValueError(f"missing clade for {name}")
+        is_vaccine = vaccine_value == "1"
         records.append(
             SequenceRecord(
-                uid=f"v{index:05d}",
+                uid=f"{'v' if is_vaccine else 'r'}{index:05d}",
                 name=display_vaccine_name(name),
-                sequence=sequence.ljust(320, "-")[:320],
-                role="vaccine",
+                sequence=clean_sequence(sequence),
+                role="vaccine" if is_vaccine else "reference",
+                subtype=subtype,
+                clade=clade,
+                source=row[required["source"]].strip(),
+                legacy_name=row[required["legacy_name"]].strip(),
+                legacy_accession=row[required["legacy_accession"]].strip(),
             )
         )
     return records
+
+
+def load_vaccines() -> list[SequenceRecord]:
+    return [record for record in load_references() if record.role == "vaccine"]
 
 
 def write_fasta(path: Path, records: Iterable[tuple[str, str]]) -> None:
@@ -158,12 +228,30 @@ def write_fasta(path: Path, records: Iterable[tuple[str, str]]) -> None:
 def select_vaccines(
     vaccines: Sequence[SequenceRecord], requested: str | None
 ) -> list[SequenceRecord]:
+    return select_records(vaccines, requested, kind="vaccine")
+
+
+def select_references(
+    references: Sequence[SequenceRecord], requested: str | None
+) -> list[SequenceRecord]:
+    return select_records(references, requested, kind="reference")
+
+
+def select_records(
+    records: Sequence[SequenceRecord],
+    requested: str | None,
+    *,
+    kind: str,
+) -> list[SequenceRecord]:
     if not requested or requested.strip().casefold() == "auto":
         return []
     if requested.strip().casefold() == "all":
-        return list(vaccines)
+        return list(records)
 
-    lookup = {normalize_name(record.name): record for record in vaccines}
+    lookup = {normalize_name(record.name): record for record in records}
+    for record in records:
+        if record.legacy_name:
+            lookup.setdefault(normalize_name(record.legacy_name), record)
     selected = []
     seen = set()
     for token in requested.split(","):
@@ -172,10 +260,10 @@ def select_vaccines(
             continue
         record = lookup.get(key)
         if record is None:
-            raise ValueError(f"vaccine not found: {token.strip()}")
+            raise ValueError(f"{kind} not found: {token.strip()}")
         if record.uid not in seen:
             selected.append(record)
             seen.add(record.uid)
     if not selected:
-        raise ValueError("no valid vaccine names were provided")
+        raise ValueError(f"no valid {kind} names were provided")
     return selected

@@ -10,7 +10,11 @@ from pathlib import Path
 import networkx as nx
 
 from . import __version__
-from .alignment import align_records, load_aligned_vaccines
+from .alignment import (
+    REFERENCE_ALIGNED_LENGTH,
+    align_records,
+    load_aligned_references,
+)
 from .analysis import (
     choose_context_vaccines,
     collect_warnings,
@@ -20,12 +24,13 @@ from .analysis import (
 )
 from .io import (
     disambiguate_query_names,
-    load_vaccines,
+    load_references,
     read_queries,
+    select_references,
     select_vaccines,
     write_fasta,
 )
-from .model import RandomForestModel
+from .model import RandomForestModel, pad_for_model
 from .plotting import (
     plot_closest_vaccines,
     plot_network,
@@ -44,6 +49,7 @@ def run_batch(
     *,
     name: str | None = None,
     vaccines: str | None = None,
+    references: str | None = None,
     top_candidates: int = 5,
     prealigned: bool = False,
     skip_tree: bool = False,
@@ -76,38 +82,57 @@ def run_batch(
         raise ValueError("top_candidates must be at least 1")
     if max_network_nodes < 1:
         raise ValueError("max_network_nodes must be at least 1")
-    vaccine_records = load_vaccines()
+    reference_records = load_references()
+    vaccine_records = [
+        record for record in reference_records if record.role == "vaccine"
+    ]
     queries = disambiguate_query_names(
-        queries, [record.name for record in vaccine_records]
+        queries, [record.name for record in reference_records]
     )
-    selected = select_vaccines(vaccine_records, vaccines)
+    selected_vaccines = select_vaccines(vaccine_records, vaccines)
+    selected_references = select_references(reference_records, references)
 
     template_aligned, alignment_methods = align_records(
         queries, prealigned=prealigned
     )
-    aligned_vaccines = load_aligned_vaccines(vaccine_records)
-    aligned = {**aligned_vaccines, **template_aligned}
+    model_aligned_queries = {
+        uid: pad_for_model(sequence)
+        for uid, sequence in template_aligned.items()
+    }
+    aligned_references = load_aligned_references(reference_records)
+    aligned_vaccines = {
+        record.uid: aligned_references[record.uid]
+        for record in vaccine_records
+    }
+    aligned = {**aligned_references, **model_aligned_queries}
 
     model = RandomForestModel()
     all_candidates, closest, top_rows = score_query_vaccines(
         model,
         queries,
         vaccine_records,
-        template_aligned,
+        model_aligned_queries,
         aligned_vaccines,
         top_n=top_candidates,
     )
-    references = choose_context_vaccines(
-        queries, vaccine_records, closest, selected
+    context_references = choose_context_vaccines(
+        queries,
+        vaccine_records,
+        closest,
+        selected_references or selected_vaccines,
     )
     phyml = None
-    if not skip_tree and len(queries) + len(references) >= 3:
+    if not skip_tree and len(queries) + len(context_references) >= 3:
         phyml = find_phyml(phyml_executable)
     pair_rows = score_context_pairs(
-        model, queries, references, aligned
+        model, queries, context_references, aligned
     )
-    reference_rows = reference_summary(queries, references, pair_rows)
-    warnings = collect_warnings(queries, closest)
+    reference_rows = reference_summary(
+        queries, context_references, pair_rows
+    )
+    warnings = collect_warnings(
+        queries, closest, sequence_length=REFERENCE_ALIGNED_LENGTH
+    )
 
     tables_dir = run_dir / "tables"
     data_dir = run_dir / "data"
@@ -189,7 +214,7 @@ def run_batch(
 
     all_graph = nx.Graph()
     network_graph = nx.Graph()
-    for record in [*queries, *references]:
+    for record in [*queries, *context_references]:
         attributes = {
             "role": record.role,
             "shape": "TRIANGLE" if record.role == "vaccine" else "ELLIPSE",
@@ -222,7 +247,7 @@ def run_batch(
     resolved_tree_method = "not generated"
     if not skip_tree:
         tree = build_phyml_tree(
-            [*queries, *references],
+            [*queries, *context_references],
             aligned,
             executable=phyml,
         )
@@ -233,7 +258,7 @@ def run_batch(
     plot_network(
         pair_rows,
         queries,
-        references,
+        context_references,
         figures_dir / "network.png",
         max_nodes=max_network_nodes,
     )
@@ -256,9 +281,18 @@ def run_batch(
         "completed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "input_file": input_path.name,
         "query_count": len(queries),
+        "reference_catalogue": len(reference_records),
         "vaccine_catalogue": len(vaccine_records),
-        "selected_vaccines": [record.name for record in selected],
-        "context_references": len(references),
+        "catalogue_by_subtype": dict(
+            Counter(record.subtype for record in reference_records)
+        ),
+        "selected_vaccines": [
+            record.name for record in selected_vaccines
+        ],
+        "selected_references": [
+            record.name for record in selected_references
+        ],
+        "context_references": len(context_references),
         "candidate_pairs": len(all_candidates),
         "context_pairs": len(pair_rows),
         "candidate_result_counts": dict(
@@ -269,7 +303,8 @@ def run_batch(
         ),
         "alignment_summary": {
             "query_methods": dict(Counter(alignment_methods.values())),
-            "vaccine_method": "packaged aligned sequences",
+            "query_model_width": REFERENCE_ALIGNED_LENGTH,
+            "reference_method": "packaged 324-column aligned sequences",
         },
         "tree_method": resolved_tree_method,
         "model": model.info(),

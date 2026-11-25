@@ -12,6 +12,8 @@
 | `amino_acid_differences` | Non-gap amino acid substitutions |
 | `substitutions` | Substitutions formatted as `reference_position_query` |
 
+The closest vaccine is selected from the 42 active vaccine records.
+
 ## `tables/all_query_vaccine_scores.csv`
 
 Contains every query-vaccine pair, including probability, odds ratio,
@@ -20,6 +22,8 @@ relationship, amino acid difference and substitution list.
 ## `tables/antigenic_pairs.csv`
 
 Contains pairwise predictions among queries and selected context references.
+References may come from the full 190-record H5Nx catalogue through
+`--references`.
 
 ## `tables/reference_summary.csv`
 
@@ -37,7 +41,8 @@ The PNG files are 240 dpi; matching SVG files are included for editing.
 
 ## Interactive report
 
-`report.html` mirrors the five result tabs used by the PREDAV-H5 website:
+`report.html` mirrors the five result tabs used by the PREDAV-H5 website for
+HPAI H5Nx:
 antigenic network, variants against reference strains, pairwise relationships,
 closest vaccine strains, and phylogenetic tree. Required JavaScript and CSS
 are copied to `assets/`, so the report works offline.

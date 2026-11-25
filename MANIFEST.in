@@ -9,3 +9,4 @@ recursive-include docs *.md
 recursive-include src/predac_h5/data *.pkl *.json *.csv *.fasta
 recursive-include src/predac_h5/assets *.css *.js
 recursive-include examples *.fasta
+recursive-include scripts *.py

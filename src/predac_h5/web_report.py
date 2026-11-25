@@ -335,8 +335,8 @@ tbody tr:nth-child(even) {{ background:#f8fafb; }}
   <header class="site-header">
     <div class="brand">PREDAV-H5</div>
     <div>
-      <h1>Predicting antigenic variant for HPAI H5N1 virus</h1>
-      <p>Prediction of antigenic variants for HPAI H5N1 virus</p>
+      <h1>Predicting antigenic variants for HPAI H5Nx viruses</h1>
+      <p>Prediction of antigenic variants for HPAI H5Nx viruses</p>
     </div>
   </header>
   <p class="run-meta">Run {_escape(run_name)} · {_escape(summary['completed_at'])} · Random forest with {model['features_used']} site features and {model['trees']} trees</p>
@@ -399,7 +399,7 @@ tbody tr:nth-child(even) {{ background:#f8fafb; }}
     {tree_download}
   </section>
 
-  <footer class="footer">PREDAV-H5 local · Results generated from the bundled random forest model.</footer>
+  <footer class="footer">PREDAV-H5 local · Results generated from the bundled H5Nx random forest model and reference catalogue.</footer>
 </main>
 <script id="network-data" type="application/json">{_json_for_script(network_elements)}</script>
 <script id="bar-data" type="application/json">{_json_for_script(_bar_data(reference_rows))}</script>

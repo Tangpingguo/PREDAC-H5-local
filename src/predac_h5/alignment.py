@@ -1,4 +1,4 @@
-"""Map HA1 sequences to the 320-column H5N1 reference coordinates."""
+"""Map H5Nx HA1 sequences to the bundled 320-column query coordinates."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from .io import SequenceRecord, read_fasta
 from .resources import STANDARD_FASTA, require_data_file
 
 ALIGNED_LENGTH = 320
+REFERENCE_ALIGNED_LENGTH = 324
 
 
 @dataclass(frozen=True)
@@ -91,16 +92,26 @@ def align_records(
     return aligned, methods
 
 
-def load_aligned_vaccines(
+def load_aligned_references(
     records: Sequence[SequenceRecord],
-    *,
-    template: str | None = None,
 ) -> dict[str, str]:
-    template = template or load_template()
+    """Load references in the model's native 324-column representation."""
     result = {}
     for record in records:
         sequence = record.sequence.strip().upper()
-        if len(sequence) != ALIGNED_LENGTH:
-            sequence = align_sequence(sequence, template).sequence
+        if len(sequence) == ALIGNED_LENGTH:
+            sequence = sequence.ljust(REFERENCE_ALIGNED_LENGTH, "-")
+        elif len(sequence) != REFERENCE_ALIGNED_LENGTH:
+            raise ValueError(
+                f"reference {record.name} has length {len(sequence)}; "
+                f"expected {ALIGNED_LENGTH} or {REFERENCE_ALIGNED_LENGTH} aa"
+            )
         result[record.uid] = sequence
     return result
+
+
+def load_aligned_vaccines(
+    records: Sequence[SequenceRecord],
+) -> dict[str, str]:
+    """Backward-compatible alias for load_aligned_references."""
+    return load_aligned_references(records)

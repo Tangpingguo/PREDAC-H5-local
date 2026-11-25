@@ -1,4 +1,5 @@
 import csv
+import json
 from html.parser import HTMLParser
 
 import networkx as nx
@@ -57,7 +58,7 @@ def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
     with (run_dir / "tables/closest_vaccine.csv").open(newline="") as handle:
         first = next(csv.DictReader(handle))
     assert first["query"] == "A/chicken/Egypt/1020d/2010"
-    assert first["closest_vaccine"] == "A/Turkey/Turkey/1/2005"
+    assert first["closest_vaccine"] == "A/turkey/Turkey/1/2005"
     assert float(first["probability"]) == 0.046
     assert first["amino_acid_differences"] == "6"
     assert first["substitutions"] == "N43D N54D N120S T151I S235P N309S"
@@ -73,7 +74,14 @@ def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
     assert "Antigenic and genetic relationship" in report
     assert "The predicted closest vaccine strain" in report
     assert "Phylogenetic tree" in report
+    assert "HPAI H5Nx" in report
     assert '<span style="color:#ff0000">' in report
+
+    summary = json.loads(
+        (run_dir / "data/run_summary.json").read_text(encoding="utf-8")
+    )
+    assert summary["reference_catalogue"] == 190
+    assert summary["vaccine_catalogue"] == 42
 
     network = nx.read_graphml(run_dir / "data/network.graphml")
     assert network.number_of_edges() > 0
@@ -136,3 +144,27 @@ def test_missing_phyml_fails_before_writing_results(tmp_path, monkeypatch):
             name="missing-phyml",
         )
     assert not (output_root / "missing-phyml").exists()
+
+
+def test_explicit_h5nx_reference_can_be_selected(tmp_path):
+    reference = "A/goose/Omsk/0114/2020"
+    run_dir = run_batch(
+        "examples/example_queries.fasta",
+        tmp_path,
+        name="h5nx-reference",
+        vaccines="A/turkey/Turkey/1/2005",
+        references=reference,
+        skip_tree=True,
+    )
+
+    summary = json.loads(
+        (run_dir / "data/run_summary.json").read_text(encoding="utf-8")
+    )
+    assert summary["selected_references"] == [reference]
+    assert summary["context_references"] == 1
+    with (run_dir / "tables/antigenic_pairs.csv").open(newline="") as handle:
+        pairs = list(csv.DictReader(handle))
+    assert any(
+        row["virus1"] == reference or row["virus2"] == reference
+        for row in pairs
+    )

@@ -1,5 +1,11 @@
-from predac_h5.alignment import ALIGNED_LENGTH, align_sequence, load_template
-from predac_h5.io import SequenceRecord, read_fasta
+from predac_h5.alignment import (
+    ALIGNED_LENGTH,
+    REFERENCE_ALIGNED_LENGTH,
+    align_sequence,
+    load_aligned_references,
+    load_template,
+)
+from predac_h5.io import SequenceRecord, load_vaccines, read_fasta
 
 
 def test_example_fasta_can_be_aligned():
@@ -34,3 +40,11 @@ def test_prealigned_length_is_enforced():
         assert "320 aa" in str(exc)
     else:
         raise AssertionError("prealigned validation did not fail")
+
+
+def test_references_keep_native_324_column_alignment():
+    aligned = load_aligned_references(load_vaccines())
+    assert len(aligned) == 42
+    assert {len(sequence) for sequence in aligned.values()} == {
+        REFERENCE_ALIGNED_LENGTH
+    }

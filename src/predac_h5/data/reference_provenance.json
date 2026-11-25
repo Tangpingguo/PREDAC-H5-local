@@ -1,0 +1,21 @@
+{
+  "policy": "append-only; curated records are canonical and legacy data remain available",
+  "curated_source_files": [
+    "HA1_aligned_unique_2.0_virus_names.csv",
+    "HA1_aligned_unique_2.0.fasta"
+  ],
+  "legacy_source_file": "vaccine_H5N1.fasta",
+  "legacy_source_sha256": "55e42fd5b94c6fa69db86bfb4ee343d445de35e553c5460e9b219d9e81165288",
+  "curated_records": 187,
+  "legacy_archived_records": 38,
+  "matched_legacy_records": 35,
+  "legacy_only_records": 3,
+  "active_records": 190,
+  "active_vaccines": 42,
+  "subtype_counts": {
+    "H5N1": 168,
+    "H5N2": 2,
+    "H5N6": 12,
+    "H5N8": 8
+  }
+}
