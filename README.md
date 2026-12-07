@@ -11,9 +11,7 @@ phylogenetic tree output.
 - Batch prediction for FASTA or CSV input.
 - Comparison against 42 vaccine strains in a 190-record H5Nx reference
   catalogue.
-- H5N1, H5N2, H5N6 and H5N8 subtype and clade metadata for catalogue search.
-- Additive catalogue provenance: the original 38-strain vaccine archive is
-  preserved and legacy names remain accepted.
+- H5N1, H5N2, H5N6 and H5N8 subtype, clade and provenance information.
 - Closest vaccine, predicted probability, odds ratio, relationship and amino
   acid substitutions for every query.
 - A website-compatible interactive result page with Cytoscape network,
@@ -154,17 +152,12 @@ The model is intended for HPAI H5Nx HA1 sequences. The catalogue includes
 H5N1, H5N2, H5N6 and H5N8 records so that users can compare against the full
 H5 HA1 reference panel maintained by PREDAC-H5.
 
-## Reference catalogue maintenance
+## Reference catalogue
 
-The active catalogue is append-only with respect to previous releases. The
-original 38 vaccine sequences remain in `vaccine_H5N1.fasta`; the active
-merged catalogue contains canonical curatorial records plus the three legacy
-vaccine records that have no equivalent in the newer table. Legacy names,
-accessions and sequence relationships are recorded in
-`legacy_vaccine_aliases.csv` and `reference_provenance.json`.
-
-See `docs/reference_catalogue.md` for counts, file schemas and the rebuild
-command.
+The current H5Nx reference catalogue contains 190 strains, including 42
+vaccine strains, covering H5N1, H5N2, H5N6 and H5N8. The catalogue includes
+subtype, clade and provenance information. See `docs/reference_catalogue.md`
+for counts, file schemas and the rebuild command.
 
 ## Testing
 

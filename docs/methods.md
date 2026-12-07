@@ -42,10 +42,8 @@ ordered by:
 
 The first candidate is reported as the closest vaccine.
 
-The full active catalogue contains 190 records: 187 from the curated 2.0
-table and 3 legacy vaccine records retained because they are absent from the
-new table. Of the 38 archived vaccine records, 35 map to canonical curated
-entries; all 38 legacy names remain selectable.
+The current catalogue contains 190 H5Nx reference records, including 42
+vaccine strains. It provides subtype, clade and provenance information.
 
 Use `--vaccines all` for all 42 vaccine candidates. Use `--references all` or
 an explicit comma-separated list to include non-vaccine records and the full

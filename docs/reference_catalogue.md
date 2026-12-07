@@ -2,28 +2,17 @@
 
 ## Active catalogue
 
-The packaged catalogue is formed by an additive merge:
+The packaged H5Nx catalogue contains:
 
-| Source | Records | Description |
+| Category | Records | Description |
 |---|---:|---|
-| Curated 2.0 table | 187 | Current canonical H5N1/H5N2/H5N6/H5N8 records |
-| Legacy-only vaccine records | 3 | Old vaccines absent from the curated table |
-| Active total | 190 | All records available to the local service |
-| Active vaccine records | 42 | 39 curated vaccines plus 3 legacy-only vaccines |
+| Reference strains | 190 | All records available to the local service |
+| Vaccine strains | 42 | Vaccine records included in the reference catalogue |
 
 Subtype totals are 168 H5N1, 12 H5N6, 8 H5N8 and 2 H5N2 records.
 
-## Preservation policy
-
-The update never deletes the previous vaccine library. The original 38 records
-remain byte-for-byte unchanged in `vaccine_H5N1.fasta`. Thirty-five of those
-records map to canonical records in the curated 2.0 table. Their old names and
-accessions remain valid selectors. The remaining three records are retained as
-active legacy entries.
-
-When a legacy and curated sequence differ, the curated sequence is used as the
-current canonical sequence. The original sequence remains in the archived
-FASTA, and the difference is recorded in `legacy_vaccine_aliases.csv`.
+Source records, name mappings and provenance information are retained for
+scientific traceability.
 
 ## Packaged files
 
@@ -31,9 +20,9 @@ FASTA, and the difference is recorded in `legacy_vaccine_aliases.csv`.
 |---|---|
 | `reference_H5Nx.fasta` | 190 active 324-column reference sequences |
 | `reference_metadata.csv` | Name, subtype, clade, vaccine status and provenance |
-| `legacy_vaccine_aliases.csv` | Old-to-current name mapping for all 38 archived vaccines |
-| `reference_provenance.json` | Source counts, policy and legacy FASTA checksum |
-| `vaccine_H5N1.fasta` | Unmodified archival copy of the original 38 sequences |
+| `legacy_vaccine_aliases.csv` | Reference name and accession mappings |
+| `reference_provenance.json` | Source counts, update policy and source checksums |
+| `vaccine_H5N1.fasta` | Source sequences retained for catalogue traceability |
 
 ## Querying and rebuilding
 
