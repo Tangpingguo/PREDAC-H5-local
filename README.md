@@ -155,8 +155,7 @@ data/
 ```
 
 `network.graphml` contains only the Similar edges displayed by
-the website, while `all_relationships.graphml` retains every scored pair. The
-Conda environment includes PhyML for website-compatible tree generation.
+the website, while `all_relationships.graphml` retains every scored pair.
 
 ## Interpretation
 
@@ -167,12 +166,6 @@ antigenic variant.
 
 The model is intended for HPAI H5Nx HA1 sequences, including sequences from
 H5N1, H5N2, H5N6 and H5N8 viruses.
-
-## Reference catalogue
-
-The set contains curated representative vaccine strains, with
-subtype, clade and provenance information. See
-`docs/reference_catalogue.md` for file schemas and the rebuild command.
 
 ## Testing
 
