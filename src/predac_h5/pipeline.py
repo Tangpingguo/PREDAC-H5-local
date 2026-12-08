@@ -36,7 +36,7 @@ from .plotting import (
     plot_network,
     plot_reference_fraction,
 )
-from .report import write_csv, write_json, write_legacy_tables
+from .report import write_csv, write_json
 from .tree import build_phyml_tree, draw_tree, find_phyml, write_newick
 from .web_report import write_report
 
@@ -268,13 +268,6 @@ def run_batch(
     )
     draw_tree(tree, figures_dir / "tree.png")
 
-    write_legacy_tables(
-        run_dir / "legacy", pair_rows, closest, reference_rows
-    )
-    shutil.copy2(data_dir / "network.graphml", run_dir / "legacy" / "network.graphml")
-    if tree is not None:
-        shutil.copy2(data_dir / "tree.nwk", run_dir / "legacy" / "tree.nwk")
-
     summary = {
         "software_version": __version__,
         "run_name": run_name,
@@ -317,7 +310,6 @@ def run_batch(
             "all_relationships": "data/all_relationships.graphml",
             "tree": "data/tree.nwk" if tree is not None else None,
             "figures": "figures/",
-            "legacy_tables": "legacy/",
         },
     }
     write_json(data_dir / "run_summary.json", summary)

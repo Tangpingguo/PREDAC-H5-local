@@ -127,17 +127,9 @@ data/
   all_relationships.graphml
   tree.nwk
   run_summary.json
-legacy/
-  antigenicGenetic
-  targetMostSimilarVaccine
-  variant2refer
-  variantRatio2refer
-  network.graphml
-  tree.nwk
 ```
 
-The `legacy` files use tab-separated fields compatible with the historical web
-result format. `network.graphml` contains only the Similar edges displayed by
+`network.graphml` contains only the Similar edges displayed by
 the website, while `all_relationships.graphml` retains every scored pair. The
 Conda environment includes PhyML for website-compatible tree generation.
 

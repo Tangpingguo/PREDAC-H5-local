@@ -54,6 +54,7 @@ def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
     ]
     for relative_path in expected:
         assert (run_dir / relative_path).is_file(), relative_path
+    assert not (run_dir / "legacy").exists()
 
     with (run_dir / "tables/closest_vaccine.csv").open(newline="") as handle:
         first = next(csv.DictReader(handle))
@@ -82,6 +83,7 @@ def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
     )
     assert summary["reference_catalogue"] == 190
     assert summary["vaccine_catalogue"] == 42
+    assert "legacy_tables" not in summary["outputs"]
 
     network = nx.read_graphml(run_dir / "data/network.graphml")
     assert network.number_of_edges() > 0
@@ -105,6 +107,7 @@ def test_skip_tree_mode_has_no_broken_tree_link(tmp_path):
 
     assert not (run_dir / "data/tree.nwk").exists()
     assert not (run_dir / "figures/tree.png").exists()
+    assert not (run_dir / "legacy").exists()
     report = (run_dir / "report.html").read_text(encoding="utf-8")
     assert "data/tree.nwk" not in report
     assert "figures/tree.png" not in report
