@@ -14,10 +14,9 @@ antigenically similar or an antigenic variant.
 - H5N1, H5N2, H5N6 and H5N8 subtype, clade and provenance information.
 - Closest vaccine, predicted probability, odds ratio, relationship and amino
   acid substitutions for every query.
-- A website-compatible interactive result page with Cytoscape network,
-  ECharts variant chart, paginated colored tables and phyd3 tree.
-- Pairwise relationship tables, GraphML networks, PhyML tree and
-  publication-ready PNG/SVG figures.
+- An interactive result page with antigenic networks, variant charts,
+  paginated pairwise relationship tables and phylogenetic trees, plus GraphML
+  network files and publication-ready PNG/SVG figures.
 
 ## Installation
 
