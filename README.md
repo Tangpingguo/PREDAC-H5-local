@@ -4,7 +4,7 @@ PREDAC-H5 local is a batch analysis tool for predicting antigenic variation
 among H5Nx influenza viruses based on their HA1 protein sequences. It supports
 sequences from H5N1, H5N2, H5N6 and H5N8 viruses and uses the PREDAC-H5 2.0
 random forest model to predict pairwise antigenic relationships among input
-sequences and selected reference strains, classifying each pair as
+sequences and selected vaccine strains, classifying each pair as
 antigenically similar or an antigenic variant.
 
 ## Features
@@ -79,18 +79,18 @@ predac-h5 run -h
 - `-o`: Output directory. Default: `results`.
 - `-n`: Name of the result folder. By default, the current date and time
   are used.
-- `-v`: Select the reference vaccine strains for antigenic variant analysis.
+- `-v`: Select the vaccine strains for antigenic variant analysis.
   Provide comma-separated names, or use `all` for all vaccine strains.
   The default is `A/Vietnam/1203/2004,A/Vietnam/1194/2004`.
 - `-s`: Skip phylogenetic tree generation.
 
-Each query is compared with all reference vaccine strains to identify its closest
-vaccine. The `-v` parameter selects which vaccine references are
+Each query is compared with all vaccine strains to identify its closest
+vaccine. The `-v` parameter selects which vaccine strains are
 included in the pairwise analysis.
 
 ### Examples
 
-Run the example with the default vaccine references:
+Run the example with the default vaccine strains:
 
 ```bash
 predac-h5 run -i examples/example_queries.fasta -o results -n demo
@@ -98,7 +98,7 @@ predac-h5 run -i examples/example_queries.fasta -o results -n demo
 
 Open `results/demo/report.html` to view the results.
 
-Select vaccine references by name:
+Select vaccine strains by name:
 
 ```bash
 predac-h5 run -i examples/example_queries.fasta -n selected -v "A/Hubei/1/2010,A/Anhui/1/2005"
@@ -177,7 +177,7 @@ H5N1, H5N2, H5N6 and H5N8 viruses.
 
 ## Reference catalogue
 
-The reference set contains curated representative vaccine strains, with
+The set contains curated representative vaccine strains, with
 subtype, clade and provenance information. See
 `docs/reference_catalogue.md` for file schemas and the rebuild command.
 

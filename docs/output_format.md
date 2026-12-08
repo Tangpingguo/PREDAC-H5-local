@@ -21,19 +21,19 @@ relationship, amino acid difference and substitution list.
 
 ## `tables/antigenic_pairs.csv`
 
-Contains pairwise predictions among queries and the selected vaccine
-references, including comparisons between reference vaccines.
+Contains pairwise predictions among queries and selected vaccine strains,
+including comparisons between vaccine strains.
 
 ## `tables/reference_summary.csv`
 
 Summarizes the number and fraction of queries predicted as variants against
-each context reference strain.
+each selected vaccine strain.
 
 ## Figures
 
-- `network.png`: query-reference relationship graph.
+- `network.png`: query-vaccine relationship graph.
 - `closest_vaccine.png`: odds ratio for the closest vaccine of each query.
-- `reference_fraction.png`: percentage of variant predictions per reference.
+- `reference_fraction.png`: percentage of variant predictions per vaccine strain.
 - `tree.png`: PhyML maximum-likelihood tree.
 
 The PNG files are 240 dpi; matching SVG files are included for editing.
@@ -42,7 +42,7 @@ The PNG files are 240 dpi; matching SVG files are included for editing.
 
 `report.html` mirrors the five result tabs used by the PREDAV-H5 website for
 HPAI H5Nx:
-antigenic network, variants against reference strains, pairwise relationships,
+antigenic network, variants against vaccine strains, pairwise relationships,
 closest vaccine strains, and phylogenetic tree. Required JavaScript and CSS
 are copied to `assets/`, so the report works offline.
 

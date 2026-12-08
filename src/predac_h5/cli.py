@@ -45,7 +45,7 @@ def _list_records(args: argparse.Namespace) -> int:
             record for record in records if record.clade == clade
         ]
     if not records:
-        raise ValueError("no reference strains matched the requested filters")
+        raise ValueError("no vaccine strains matched the requested filters")
 
     if args.details:
         print(
@@ -137,7 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.set_defaults(handler=_run)
 
     vaccines_parser = subparsers.add_parser(
-        "vaccines", help="list bundled vaccine reference strains"
+        "vaccines", help="list bundled vaccine strains"
     )
     _add_catalogue_options(vaccines_parser)
     vaccines_parser.set_defaults(handler=_list_records)

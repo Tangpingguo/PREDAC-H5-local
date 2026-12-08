@@ -227,7 +227,7 @@ def _reference_table(reference_rows: Sequence[dict]) -> str:
         rows.append([_escape(row["reference"]), variant_cell])
     return _table_block(
         "referenceVariantTable",
-        ["Reference strains", "Antigenic variants to the reference strains"],
+        ["Vaccine strains", "Antigenic variants to the vaccine strains"],
         rows,
         page_size=5,
     )
@@ -344,7 +344,7 @@ tbody tr:nth-child(even) {{ background:#f8fafb; }}
 
   <nav class="tabs" aria-label="Result views">
     <button class="tab-button active" data-panel="networkPanel">Antigenic correlation network</button>
-    <button class="tab-button" data-panel="variantPanel">Antigenic variants to the reference strains</button>
+    <button class="tab-button" data-panel="variantPanel">Antigenic variants to the vaccine strains</button>
     <button class="tab-button" data-panel="relationshipPanel">Antigenic and genetic relationship</button>
     <button class="tab-button" data-panel="vaccinePanel">The predicted closest vaccine strain</button>
     <button class="tab-button" data-panel="treePanel">Phylogenetic tree</button>
@@ -357,10 +357,10 @@ tbody tr:nth-child(even) {{ background:#f8fafb; }}
     <div id="networkTooltip" class="node-tooltip"></div>
     <div class="network-legend">
       <span><i></i>User-inputted test strains</span>
-      <span><i class="triangle"></i>Reference strains</span>
+      <span><i class="triangle"></i>Vaccine strains</span>
       <span>Grey line: predicted antigenic similarity</span>
     </div>
-    <p class="panel-intro">Nodes in circles are user-inputted test strains, while triangles are reference strains. A line connects strains predicted to be antigenically similar. Click or hover over a node to show its name.</p>
+    <p class="panel-intro">Nodes in circles are user-inputted test strains, while triangles are vaccine strains. A line connects strains predicted to be antigenically similar. Click or hover over a node to show its name.</p>
     <div class="downloads">
       <a href="data/network.graphml">Download network GraphML</a>
       <a href="data/all_relationships.graphml">Download all relationships GraphML</a>
@@ -368,16 +368,16 @@ tbody tr:nth-child(even) {{ background:#f8fafb; }}
   </section>
 
   <section class="tab-panel" id="variantPanel">
-    <h2>Antigenic variants to the reference strains</h2>
-    <p class="panel-intro">The bar plot shows the percentage of viruses predicted as antigenic variants to each selected reference strain.</p>
+    <h2>Antigenic variants to the vaccine strains</h2>
+    <p class="panel-intro">The bar plot shows the percentage of viruses predicted as antigenic variants to each selected vaccine strain.</p>
     <div id="variantChart"></div>
-    <p class="panel-intro">The table shows the user-inputted viruses predicted as antigenic variants to each reference strain.</p>
+    <p class="panel-intro">The table shows the user-inputted viruses predicted as antigenic variants to each vaccine strain.</p>
     {_reference_table(reference_rows)}
   </section>
 
   <section class="tab-panel" id="relationshipPanel">
     <h2>Antigenic and genetic relationship</h2>
-    <p class="panel-intro">The table shows antigenic and genetic differences for every pair of viruses, including reference strains.</p>
+    <p class="panel-intro">The table shows antigenic and genetic differences for every pair of viruses, including vaccine strains.</p>
     {_epitope_legend()}
     {_pair_table(pair_rows)}
     <div class="downloads"><a href="tables/antigenic_pairs.csv">Download table</a></div>
@@ -513,7 +513,7 @@ _APP_JS = r"""
         min: 0,
         max: 100,
         axisLabel: { formatter: "{value}%" },
-        name: "Percentage of predicted antigenic variants to the reference strains",
+        name: "Percentage of predicted antigenic variants to the vaccine strains",
         nameLocation: "center",
         nameGap: 40,
         nameTextStyle: { fontSize: 14, fontWeight: "bold" }

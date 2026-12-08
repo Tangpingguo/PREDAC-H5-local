@@ -71,7 +71,7 @@ def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
 
     report = (run_dir / "report.html").read_text(encoding="utf-8")
     assert "Antigenic correlation network" in report
-    assert "Antigenic variants to the reference strains" in report
+    assert "Antigenic variants to the vaccine strains" in report
     assert "Antigenic and genetic relationship" in report
     assert "The predicted closest vaccine strain" in report
     assert "Phylogenetic tree" in report

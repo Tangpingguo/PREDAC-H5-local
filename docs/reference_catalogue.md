@@ -1,8 +1,8 @@
 # H5Nx reference catalogue
 
-## Vaccine references
+## Vaccine strains
 
-The analysis provides curated vaccine strains as references. Source records,
+The analysis provides curated vaccine strains. Source records,
 name mappings and provenance information are retained for scientific traceability.
 
 ## Packaged files
@@ -11,7 +11,7 @@ name mappings and provenance information are retained for scientific traceabilit
 |---|---|
 | `reference_H5Nx.fasta` | Source 324-column reference sequences |
 | `reference_metadata.csv` | Name, subtype, clade, vaccine status and provenance |
-| `legacy_vaccine_aliases.csv` | Reference name and accession mappings |
+| `legacy_vaccine_aliases.csv` | Vaccine strain name and accession mappings |
 | `reference_provenance.json` | Source counts, update policy and source checksums |
 | `vaccine_H5N1.fasta` | Source sequences retained for catalogue traceability |
 

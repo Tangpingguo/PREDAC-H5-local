@@ -117,7 +117,7 @@ def plot_network(
             markerfacecolor=NODE_COLOR,
             markeredgecolor="#707070",
             markersize=10,
-            label="Reference strain",
+            label="Vaccine strain",
         ),
         Patch(facecolor=SIMILAR_COLOR, label="Antigenic similarity"),
     ]
@@ -188,7 +188,7 @@ def plot_reference_fraction(rows: Sequence[dict], path: Path) -> None:
     ax.invert_yaxis()
     ax.set_xlim(0, 100)
     ax.set_xlabel(
-        "Percentage of predicted antigenic variants to the reference strains",
+        "Percentage of predicted antigenic variants to the vaccine strains",
         fontsize=10,
         fontweight="bold",
     )

@@ -42,7 +42,7 @@ ordered by:
 
 The first candidate is reported as the closest vaccine.
 
-The reference set contains vaccine strains, with subtype, clade and
+The vaccine strains have subtype, clade and
 provenance information. The default context consists of A/Vietnam/1203/2004
 and A/Vietnam/1194/2004. Use `-v all` to include all vaccine strains in the
 pairwise context analysis, an explicit comma-separated list to select strains,
@@ -52,7 +52,7 @@ compares every query against all vaccine strains.
 ## Tree and network
 
 The website-compatible network displays `Similar` edges in grey between input
-strains and reference strains. `network.graphml` contains the same edge set,
+strains and vaccine strains. `network.graphml` contains the same edge set,
 while `all_relationships.graphml` retains every scored pair.
 
 The tree follows the website method and requires PhyML. A missing executable
