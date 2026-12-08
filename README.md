@@ -20,18 +20,51 @@ antigenically similar or an antigenic variant.
 
 ## Installation
 
-Clone the repository, enter the project directory, and install the software
-using the provided Conda environment:
+Download and extract the repository. If necessary, rename the extracted
+directory to `PREDAC-H5-local`, then enter it:
 
 ```bash
-git clone https://github.com/Tangpingguo/PREDAC-H5-local.git
 cd PREDAC-H5-local
+```
+
+### Conda
+
+Create and activate the environment, then install the software:
+
+```bash
 conda env create -f environment.yml
 conda activate predac-h5
 python -m pip install -e .
 ```
 
-Check the installation:
+The Conda environment includes PhyML for phylogenetic tree generation.
+
+### Python virtual environment
+
+With Python 3.11 installed, create and activate a virtual environment, then
+install the software. On Linux or macOS:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+```
+
+On Windows PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
+```
+
+For the virtual environment, install PhyML separately and make it available on
+`PATH` to generate phylogenetic trees. Use `--phyml PATH` to specify its
+executable, or use `--skip-tree` when a tree is not required.
+
+### Verify the installation
+
+With the selected environment active, check that the command is available:
 
 ```bash
 predac-h5 --version
