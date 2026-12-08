@@ -20,23 +20,43 @@ antigenically similar or an antigenic variant.
 
 ## Installation
 
-Python 3.11 is recommended because the serialized model was created with
-scikit-learn 1.3.0.
+Install Git first. Open a terminal in the directory where you want to keep
+the software, then download the repository and enter its directory:
 
-### Conda
+```bash
+git clone https://github.com/Tangpingguo/PREDAC-H5-local.git
+cd PREDAC-H5-local
+```
+
+If the repository is private, authenticate with a GitHub account that has
+access when prompted. Run the following commands from the `PREDAC-H5-local`
+directory. Choose **one** of the installation methods below.
+
+Python 3.11 is recommended. The installation specifies scikit-learn 1.3.0 to
+match the version used to create the serialized model.
+
+### Option 1: Conda
+
+With Conda installed, create and activate the environment, then install the
+software:
 
 ```bash
 conda env create -f environment.yml
 conda activate predac-h5
-pip install -e .
+python -m pip install -e .
 ```
 
-### Virtual environment
+The Conda environment includes PhyML for phylogenetic tree generation.
+
+### Option 2: Python virtual environment
+
+With Python 3.11 installed, create and activate a virtual environment, then
+install the software. On Linux or macOS:
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[test]"
+python -m pip install -e .
 ```
 
 On Windows PowerShell:
@@ -44,7 +64,20 @@ On Windows PowerShell:
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[test]"
+python -m pip install -e .
+```
+
+For this option, install PhyML separately and make it available on `PATH` to
+generate phylogenetic trees. Use `--phyml PATH` to specify its executable, or
+use `--skip-tree` when a tree is not required.
+
+### Verify the installation
+
+With the selected environment active, check that the command is available:
+
+```bash
+predac-h5 --version
+predac-h5 run --help
 ```
 
 ## Usage
