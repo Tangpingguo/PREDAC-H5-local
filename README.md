@@ -1,10 +1,10 @@
 # PREDAC-H5 local
 
-Local batch implementation of the PREDAC-H5 2.0 random forest model for HPAI
-H5Nx HA1 antigenic-variant prediction. The model supports the H5 HA1 spectrum
-represented by the H5N1, H5N2, H5N6 and H5N8 reference catalogue. It runs
-without PHP, Redis, Celery or MUSCLE. PhyML is used for website-compatible
-phylogenetic tree output.
+PREDAC-H5 local supports batch input of HA1 protein sequences from H5Nx
+influenza viruses, including H5N1, H5N2, H5N6 and H5N8. It uses the
+PREDAC-H5 2.0 random forest model to predict pairwise antigenic relationships
+among the input sequences and selected reference strains, identifying each
+pair as antigenically similar or an antigenic variant.
 
 ## Features
 
