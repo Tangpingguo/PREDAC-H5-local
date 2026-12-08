@@ -1,24 +1,15 @@
 # H5Nx reference catalogue
 
-## Active catalogue
+## Vaccine references
 
-The packaged H5Nx catalogue contains:
-
-| Category | Records | Description |
-|---|---:|---|
-| Reference strains | 190 | All records available to the local service |
-| Vaccine strains | 42 | Vaccine records included in the reference catalogue |
-
-Subtype totals are 168 H5N1, 12 H5N6, 8 H5N8 and 2 H5N2 records.
-
-Source records, name mappings and provenance information are retained for
-scientific traceability.
+The analysis provides 42 curated vaccine strains as references. Source records,
+name mappings and provenance information are retained for scientific traceability.
 
 ## Packaged files
 
 | File | Purpose |
 |---|---|
-| `reference_H5Nx.fasta` | 190 active 324-column reference sequences |
+| `reference_H5Nx.fasta` | Source 324-column reference sequences |
 | `reference_metadata.csv` | Name, subtype, clade, vaccine status and provenance |
 | `legacy_vaccine_aliases.csv` | Reference name and accession mappings |
 | `reference_provenance.json` | Source counts, update policy and source checksums |
@@ -27,11 +18,10 @@ scientific traceability.
 ## Querying and rebuilding
 
 ```bash
-predac-h5 references
-predac-h5 references --details
-predac-h5 references --details --subtype H5N8
-predac-h5 references --details --clade 2.3.4.4b
 predac-h5 vaccines
+predac-h5 vaccines --details
+predac-h5 vaccines --details --subtype H5N8
+predac-h5 vaccines --details --clade 2.3.4.4b
 ```
 
 Rebuild the generated files from the curated table, curated FASTA, archived

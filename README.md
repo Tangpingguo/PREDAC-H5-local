@@ -77,34 +77,30 @@ predac-h5 run --help
 predac-h5 run \
   --input examples/example_queries.fasta \
   --output-dir results \
-  --name demo \
-  --vaccines "A/Vietnam/1203/2004,A/Vietnam/1194/2004"
+  --name demo
 ```
 
 Open `results/demo/report.html`.
 
-Without `--vaccines`, the closest vaccine identified for each query is used
-as the context reference. Use `--vaccines all` to include all 42 vaccine
-strains in the pairwise analysis.
+Without `--vaccines`, the pairwise analysis uses A/Vietnam/1203/2004 and
+A/Vietnam/1194/2004 as reference vaccines. Use `--vaccines` with a
+comma-separated list to select other vaccine strains, or use `--vaccines all`
+to include all 42. Use `--vaccines auto` to select closest vaccines as context
+references (up to eight). Every query is compared against all 42 vaccines
+when identifying its closest vaccine, regardless of the context selection.
 
-The full reference catalogue can be used for network, pairwise and tree
-analysis with `--references all` or a comma-separated list. Explicit
-`--references` selections take precedence over `--vaccines` when both are
-supplied.
-
-The batch limit is 2,000 query sequences. Tree construction and the pairwise
-tables scale quadratically with the number of query sequences, so use
-`--skip-tree` for large batches when the tree is not required. Tree generation
+There is no fixed limit on the number of query sequences. Pairwise analysis
+scales quadratically, so large batches require more memory and processing time.
+Use `--skip-tree` when a tree is not required. Tree generation
 requires PhyML, which is included in the Conda environment. Use `--phyml PATH`
 or `PREDAC_H5_PHYML` to select an existing executable.
 
-Other commands:
+List all 42 vaccine strain names with `predac-h5 vaccines`. Other commands:
 
 ```bash
 predac-h5 vaccines
-predac-h5 references
-predac-h5 references --details --subtype H5N8
-predac-h5 references --details --clade 2.3.4.4b
+predac-h5 vaccines --details --subtype H5N8
+predac-h5 vaccines --details --clade 2.3.4.4b
 predac-h5 model-info
 predac-h5 run --help
 ```
@@ -163,15 +159,13 @@ The random forest outputs `P(Variant)`. The displayed odds ratio is
 indicates a similar pair, and a value at or above 1 indicates a predicted
 antigenic variant.
 
-The model is intended for HPAI H5Nx HA1 sequences. The catalogue includes
-H5N1, H5N2, H5N6 and H5N8 records so that users can compare against the full
-H5 HA1 reference panel maintained by PREDAC-H5.
+The model is intended for HPAI H5Nx HA1 sequences, including sequences from
+H5N1, H5N2, H5N6 and H5N8 viruses.
 
 ## Reference catalogue
 
-The H5Nx reference catalogue includes 42 curated representative vaccine
-strains and additional reference strains, covering H5N1, H5N2, H5N6 and H5N8.
-The catalogue includes subtype, clade and provenance information. See
+The reference set contains 42 curated representative vaccine strains, with
+subtype, clade and provenance information. See
 `docs/reference_catalogue.md` for file schemas and the rebuild command.
 
 ## Testing

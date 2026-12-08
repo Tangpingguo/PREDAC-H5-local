@@ -15,16 +15,12 @@ def test_vaccines_cli(capsys):
     assert len(output.strip().splitlines()) == 42
 
 
-def test_references_cli_lists_h5nx_metadata(capsys):
-    assert main(["references", "--details", "--subtype", "H5N8"]) == 0
+def test_vaccines_cli_filters_metadata(capsys):
+    assert main(["vaccines", "--details", "--subtype", "H5N8"]) == 0
     lines = capsys.readouterr().out.strip().splitlines()
     assert lines[0] == (
         "virus\tsubtype\tclade\tis_vaccine\tsource\tlegacy_name"
     )
-    assert len(lines) == 9
+    assert len(lines) == 3
     assert all(line.split("\t")[1] == "H5N8" for line in lines[1:])
-
-
-def test_references_cli_has_full_catalogue(capsys):
-    assert main(["references"]) == 0
-    assert len(capsys.readouterr().out.strip().splitlines()) == 190
+    assert all(line.split("\t")[3] == "1" for line in lines[1:])

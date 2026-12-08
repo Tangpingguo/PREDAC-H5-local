@@ -24,9 +24,8 @@ from .analysis import (
 )
 from .io import (
     disambiguate_query_names,
-    load_references,
+    load_vaccines,
     read_queries,
-    select_references,
     select_vaccines,
     write_fasta,
 )
@@ -40,7 +39,7 @@ from .report import write_csv, write_json
 from .tree import build_phyml_tree, draw_tree, find_phyml, write_newick
 from .web_report import write_report
 
-MAX_QUERY_SEQUENCES = 2000
+DEFAULT_VACCINES = "A/Vietnam/1203/2004,A/Vietnam/1194/2004"
 
 
 def run_batch(
@@ -49,7 +48,6 @@ def run_batch(
     *,
     name: str | None = None,
     vaccines: str | None = None,
-    references: str | None = None,
     top_candidates: int = 5,
     prealigned: bool = False,
     skip_tree: bool = False,
@@ -74,23 +72,17 @@ def run_batch(
             )
 
     queries = read_queries(input_path)
-    if len(queries) > MAX_QUERY_SEQUENCES:
-        raise ValueError(
-            f"batch input is limited to {MAX_QUERY_SEQUENCES} query sequences"
-        )
     if top_candidates < 1:
         raise ValueError("top_candidates must be at least 1")
     if max_network_nodes < 1:
         raise ValueError("max_network_nodes must be at least 1")
-    reference_records = load_references()
-    vaccine_records = [
-        record for record in reference_records if record.role == "vaccine"
-    ]
+    vaccine_records = load_vaccines()
     queries = disambiguate_query_names(
-        queries, [record.name for record in reference_records]
+        queries, [record.name for record in vaccine_records]
     )
-    selected_vaccines = select_vaccines(vaccine_records, vaccines)
-    selected_references = select_references(reference_records, references)
+    selected_vaccines = select_vaccines(
+        vaccine_records, DEFAULT_VACCINES if vaccines is None else vaccines
+    )
 
     template_aligned, alignment_methods = align_records(
         queries, prealigned=prealigned
@@ -99,7 +91,7 @@ def run_batch(
         uid: pad_for_model(sequence)
         for uid, sequence in template_aligned.items()
     }
-    aligned_references = load_aligned_references(reference_records)
+    aligned_references = load_aligned_references(vaccine_records)
     aligned_vaccines = {
         record.uid: aligned_references[record.uid]
         for record in vaccine_records
@@ -119,7 +111,7 @@ def run_batch(
         queries,
         vaccine_records,
         closest,
-        selected_references or selected_vaccines,
+        selected_vaccines,
     )
     phyml = None
     if not skip_tree and len(queries) + len(context_references) >= 3:
@@ -274,17 +266,15 @@ def run_batch(
         "completed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "input_file": input_path.name,
         "query_count": len(queries),
-        "reference_catalogue": len(reference_records),
+        "reference_catalogue": len(vaccine_records),
         "vaccine_catalogue": len(vaccine_records),
         "catalogue_by_subtype": dict(
-            Counter(record.subtype for record in reference_records)
+            Counter(record.subtype for record in vaccine_records)
         ),
         "selected_vaccines": [
             record.name for record in selected_vaccines
         ],
-        "selected_references": [
-            record.name for record in selected_references
-        ],
+        "selected_references": [],
         "context_references": len(context_references),
         "candidate_pairs": len(all_candidates),
         "context_pairs": len(pair_rows),

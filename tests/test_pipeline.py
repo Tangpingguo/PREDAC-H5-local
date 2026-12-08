@@ -81,7 +81,7 @@ def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
     summary = json.loads(
         (run_dir / "data/run_summary.json").read_text(encoding="utf-8")
     )
-    assert summary["reference_catalogue"] == 190
+    assert summary["reference_catalogue"] == 42
     assert summary["vaccine_catalogue"] == 42
     assert "legacy_tables" not in summary["outputs"]
 
@@ -149,25 +149,65 @@ def test_missing_phyml_fails_before_writing_results(tmp_path, monkeypatch):
     assert not (output_root / "missing-phyml").exists()
 
 
-def test_explicit_h5nx_reference_can_be_selected(tmp_path):
-    reference = "A/goose/Omsk/0114/2020"
+@pytest.mark.parametrize(
+    ("selection", "expected_count"), [(None, 2), ("all", 42)]
+)
+def test_default_and_all_vaccines_are_used_in_pairwise_analysis(
+    tmp_path, selection, expected_count
+):
     run_dir = run_batch(
         "examples/example_queries.fasta",
         tmp_path,
-        name="h5nx-reference",
-        vaccines="A/turkey/Turkey/1/2005",
-        references=reference,
+        name="vaccines",
+        vaccines=selection,
         skip_tree=True,
     )
-
     summary = json.loads(
         (run_dir / "data/run_summary.json").read_text(encoding="utf-8")
     )
-    assert summary["selected_references"] == [reference]
-    assert summary["context_references"] == 1
+    selected = summary["selected_vaccines"]
+    assert len(selected) == expected_count
+    assert summary["context_references"] == expected_count
+    assert {"A/Viet_Nam/1203/2004", "A/Viet_Nam/1194/2004"} <= set(selected)
     with (run_dir / "tables/antigenic_pairs.csv").open(newline="") as handle:
         pairs = list(csv.DictReader(handle))
-    assert any(
-        row["virus1"] == reference or row["virus2"] == reference
+    reference_names = {
+        row[f"virus{index}"]
         for row in pairs
-    )
+        for index in (1, 2)
+        if row[f"role{index}"] == "vaccine"
+    }
+    assert reference_names == set(selected)
+    total = summary["query_count"] + expected_count
+    assert len(pairs) == total * (total - 1) // 2
+
+
+def test_non_vaccine_reference_is_rejected(tmp_path):
+    with pytest.raises(ValueError, match="vaccine not found"):
+        run_batch(
+            "examples/example_queries.fasta",
+            tmp_path,
+            vaccines="A/goose/Omsk/0114/2020",
+            skip_tree=True,
+        )
+
+
+def test_more_than_2000_queries_reach_alignment(tmp_path, monkeypatch):
+    from predac_h5.io import SequenceRecord
+
+    queries = [
+        SequenceRecord(uid=f"q{i}", name=f"q{i}", sequence="ACDEFGHIKLMN", role="query")
+        for i in range(2001)
+    ]
+    monkeypatch.setattr(pipeline, "read_queries", lambda _: queries)
+
+    class ReachedAlignment(Exception):
+        pass
+
+    def check_alignment(records, *, prealigned):
+        assert len(records) == 2001
+        raise ReachedAlignment
+
+    monkeypatch.setattr(pipeline, "align_records", check_alignment)
+    with pytest.raises(ReachedAlignment):
+        run_batch("input.fasta", tmp_path, skip_tree=True)

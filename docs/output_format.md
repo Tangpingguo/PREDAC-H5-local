@@ -21,9 +21,8 @@ relationship, amino acid difference and substitution list.
 
 ## `tables/antigenic_pairs.csv`
 
-Contains pairwise predictions among queries and selected context references.
-References may come from the full 190-record H5Nx catalogue through
-`--references`.
+Contains pairwise predictions among queries and the selected vaccine
+references, including comparisons between reference vaccines.
 
 ## `tables/reference_summary.csv`
 

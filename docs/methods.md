@@ -42,12 +42,12 @@ ordered by:
 
 The first candidate is reported as the closest vaccine.
 
-The current catalogue contains 190 H5Nx reference records, including 42
-vaccine strains. It provides subtype, clade and provenance information.
-
-Use `--vaccines all` for all 42 vaccine candidates. Use `--references all` or
-an explicit comma-separated list to include non-vaccine records and the full
-190-record catalogue in context analysis.
+The reference set contains 42 vaccine strains, with subtype, clade and
+provenance information. The default context consists of A/Vietnam/1203/2004
+and A/Vietnam/1194/2004. Use `--vaccines all` to include all 42 in the
+pairwise context analysis, an explicit comma-separated list to select strains,
+or `--vaccines auto` for up to eight closest vaccines. Candidate ranking always
+compares every query against all 42 vaccines.
 
 ## Tree and network
 

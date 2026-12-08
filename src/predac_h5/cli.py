@@ -7,7 +7,7 @@ import json
 import sys
 
 from . import __version__
-from .io import load_references, load_vaccines
+from .io import load_vaccines
 from .model import RandomForestModel
 from .pipeline import run_batch
 
@@ -18,7 +18,6 @@ def _run(args: argparse.Namespace) -> int:
         args.output_dir,
         name=args.name,
         vaccines=args.vaccines,
-        references=args.references,
         top_candidates=args.top_candidates,
         prealigned=args.prealigned,
         skip_tree=args.skip_tree,
@@ -31,14 +30,8 @@ def _run(args: argparse.Namespace) -> int:
     return 0
 
 
-def _list_records(
-    args: argparse.Namespace,
-    *,
-    vaccine_only: bool = False,
-) -> int:
-    records = load_vaccines() if vaccine_only else load_references()
-    if getattr(args, "vaccines_only", False):
-        records = [record for record in records if record.role == "vaccine"]
+def _list_records(args: argparse.Namespace) -> int:
+    records = load_vaccines()
     if args.subtype:
         subtype = args.subtype.strip().casefold()
         records = [
@@ -104,13 +97,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run_parser.add_argument(
         "--vaccines",
-        help="comma-separated vaccine strains, or 'auto'/'all'",
-    )
-    run_parser.add_argument(
-        "--references",
         help=(
-            "comma-separated context references from the full H5Nx "
-            "catalogue, or 'auto'/'all'"
+            "comma-separated vaccine strains, 'all', or 'auto' "
+            "(default: A/Vietnam/1203/2004,A/Vietnam/1194/2004)"
         ),
     )
     run_parser.add_argument(
@@ -150,16 +139,8 @@ def build_parser() -> argparse.ArgumentParser:
     vaccines_parser = subparsers.add_parser(
         "vaccines", help="list bundled vaccine reference strains"
     )
-    _add_catalogue_options(vaccines_parser, include_vaccines_only=False)
-    vaccines_parser.set_defaults(
-        handler=lambda args: _list_records(args, vaccine_only=True)
-    )
-
-    references_parser = subparsers.add_parser(
-        "references", help="list the full bundled H5Nx reference catalogue"
-    )
-    _add_catalogue_options(references_parser, include_vaccines_only=True)
-    references_parser.set_defaults(handler=_list_records)
+    _add_catalogue_options(vaccines_parser)
+    vaccines_parser.set_defaults(handler=_list_records)
 
     info_parser = subparsers.add_parser(
         "model-info", help="print model metadata"
@@ -168,11 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _add_catalogue_options(
-    parser: argparse.ArgumentParser,
-    *,
-    include_vaccines_only: bool,
-) -> None:
+def _add_catalogue_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--details",
         action="store_true",
@@ -186,12 +163,6 @@ def _add_catalogue_options(
         "--clade",
         help="restrict output to one exact clade value",
     )
-    if include_vaccines_only:
-        parser.add_argument(
-            "--vaccines-only",
-            action="store_true",
-            help="show vaccine strains only",
-        )
 
 
 def main(argv: list[str] | None = None) -> int:
