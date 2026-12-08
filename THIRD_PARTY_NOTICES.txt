@@ -2,8 +2,7 @@ THIRD-PARTY NOTICES
 
 This distribution includes third-party web assets in src/predac_h5/assets/.
 The texts below are reproduced from the upstream sources identified in each
-section. Some assets are bundled or modified, and their exact source revision
-is not known. The source files retain any notices included in their headers.
+section. The source files retain any notices included in their headers.
 
 This product includes color specifications and designs developed by Cynthia
 Brewer (http://colorbrewer.org/).
@@ -551,11 +550,8 @@ License text: https://github.com/vibbits/phyd3/blob/9fdc40d/LICENSE.txt
 ========================================================================
 
 The bundled CSS matches the legacy upstream distribution. The bundled JavaScript
-is similar to, but differs from, the upstream distribution; its exact revision
-and modification history have not been established. The following upstream
-notice and GPL text document the legacy distribution. The upstream project
-subsequently introduced an MIT license; whether that later license applies to
-this particular bundled code has not been independently established.
+differs from that distribution. The following notice and GPL text are from the
+legacy upstream distribution.
 
 License
 ========
