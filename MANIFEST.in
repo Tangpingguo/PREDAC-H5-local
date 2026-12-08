@@ -1,8 +1,6 @@
 include LICENSE
 include CITATION.cff
-include DATA_NOTICE.md
 include README.md
-include THIRD_PARTY_NOTICES.md
 recursive-include THIRD_PARTY_LICENSES *.txt
 include environment.yml
 recursive-include docs *.md

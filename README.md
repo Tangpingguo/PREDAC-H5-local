@@ -177,5 +177,5 @@ predac-h5 run -i examples/example_queries.fasta -o tmp/predac-h5-test
 ## Citation
 
 If you use the model or bundled reference sequences, cite the PREDAC-H5
-publication and record the software version used for the analysis. See
-`CITATION.cff` and `DATA_NOTICE.md`.
+publication and original sequence data providers, and record the software
+version used for the analysis. See `CITATION.cff`.

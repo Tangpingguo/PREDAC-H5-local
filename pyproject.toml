@@ -9,7 +9,7 @@ description = "Batch prediction of H5Nx antigenic variants with the PREDAC-H5 ra
 readme = "README.md"
 requires-python = ">=3.10,<3.12"
 license = "MIT"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_LICENSES/*"]
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES/*"]
 authors = [{name = "PREDAC-H5 contributors"}]
 keywords = ["influenza", "H5Nx", "H5N1", "antigenic variant", "random forest"]
 dependencies = [
