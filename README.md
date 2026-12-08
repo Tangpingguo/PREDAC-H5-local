@@ -174,13 +174,6 @@ pytest
 predac-h5 run -i examples/example_queries.fasta -o tmp/predac-h5-test
 ```
 
-To use an existing PhyML executable outside Conda:
-
-```bash
-export PREDAC_H5_PHYML=/path/to/phyml
-predac-h5 run -i examples/example_queries.fasta -o results
-```
-
 ## Citation
 
 If you use the model or bundled reference sequences, cite the PREDAC-H5
