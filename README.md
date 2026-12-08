@@ -131,10 +131,6 @@ Each run is written to `results/`:
 
 ```text
 report.html
-assets/
-  cytoscape.min.js
-  echarts.min.js
-  phyd3.min.js
 tables/
   closest_vaccine.csv
   top_vaccine_candidates.csv
@@ -148,14 +144,7 @@ figures/
   tree.png / .svg
 data/
   aligned_sequences.fasta
-  network.graphml
-  all_relationships.graphml
-  tree.nwk
-  run_summary.json
 ```
-
-`network.graphml` contains only the Similar edges displayed by
-the website, while `all_relationships.graphml` retains every scored pair.
 
 ## Interpretation
 
