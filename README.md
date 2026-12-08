@@ -32,7 +32,7 @@ cd PREDAC-H5-local
 Create and activate the environment, then install the software:
 
 ```bash
-conda env create -f environment.yml
+conda env create -f config/environment.yml
 conda activate predac-h5
 python -m pip install -e .
 ```
