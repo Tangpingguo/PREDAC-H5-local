@@ -73,48 +73,24 @@ predac-h5 run --help
 
 ## Usage
 
-### Command
+### Main parameters
 
-```text
-predac-h5 run --input INPUT [options]
-```
+- `--input` (`-i`): Input FASTA, CSV or TSV file containing HA1 sequences.
+- `--output-dir` (`-o`): Output directory. Default: `results`.
+- `--name`: Name of the result folder. By default, the current date and time
+  are used.
+- `--vaccines`: Vaccine strains included as references in the pairwise
+  analysis. Provide comma-separated names, or use `all` for all 42 strains.
+  The default is `A/Vietnam/1203/2004,A/Vietnam/1194/2004`.
+- `--skip-tree`: Skip phylogenetic tree generation.
 
-### Run parameters
-
-| Parameter | Description | Default |
-|---|---|---|
-| `-i, --input INPUT` | Input FASTA file or CSV/TSV file containing HA1 sequences. Required. | — |
-| `-o, --output-dir DIR` | Parent directory for result folders. | `results` |
-| `--name NAME` | Name of the result folder. | Current date and time |
-| `--vaccines STRAINS` | Vaccine reference strains included in pairwise analysis, network and tree. Accepts comma-separated strain names, `all` or `auto`; see below. | `A/Vietnam/1203/2004,A/Vietnam/1194/2004` |
-| `--top-candidates N` | Number of ranked vaccine candidates reported for each query in `top_vaccine_candidates.csv`. | `5` |
-| `--prealigned` | Use input sequences already aligned to the 320-column query coordinate system. | Align inputs automatically |
-| `--skip-tree` | Skip phylogenetic tree generation. | Generate a tree when possible |
-| `--phyml PATH` | Path to the PhyML executable used to build the tree. | `PREDAC_H5_PHYML`, then `phyml` on `PATH` |
-| `--max-network-nodes N` | Maximum nodes used to render the network in the report and figure. | `120` |
-| `--overwrite` | Replace an existing result folder with the same name. | Stop if the folder exists |
-| `-h, --help` | Show the available run parameters. | — |
-
-The `--vaccines` parameter controls the vaccine references included alongside
-query sequences in pairwise analysis:
-
-- A comma-separated list selects specific vaccine strains.
-- `all` includes all 42 vaccine strains.
-- `auto` selects the closest vaccines for the queries, up to eight strains.
-
-For closest-vaccine ranking, every query is compared with all 42 vaccine
-strains regardless of the `--vaccines` selection. When the network exceeds
-`--max-network-nodes`, the interactive report does not render it and the static
-figure shows a subset; the complete network data remain available as GraphML.
-
-There is no fixed limit on the number of query sequences. Pairwise analysis
-scales quadratically, so large batches require more memory and processing time.
-PhyML is required for tree generation and is included in the Conda environment.
-Use `--skip-tree` if a tree is not needed.
+Each query is compared with all 42 vaccine strains to identify its closest
+vaccine. The `--vaccines` parameter selects which vaccine references are
+included in the pairwise analysis.
 
 ### Examples
 
-Run the example using the default vaccine references:
+Run the example with the default vaccine references:
 
 ```bash
 predac-h5 run --input examples/example_queries.fasta --output-dir results --name demo
@@ -122,39 +98,25 @@ predac-h5 run --input examples/example_queries.fasta --output-dir results --name
 
 Open `results/demo/report.html` to view the results.
 
-Select specific vaccine references:
+Select vaccine references by name:
 
 ```bash
 predac-h5 run --input examples/example_queries.fasta --name selected --vaccines "A/Hubei/1/2010,A/Anhui/1/2005"
 ```
 
-Include all 42 vaccine strains in pairwise analysis:
+Include all 42 vaccine strains in the pairwise analysis:
 
 ```bash
 predac-h5 run --input examples/example_queries.fasta --name all-vaccines --vaccines all
 ```
 
-### Other commands
-
-List the names of all 42 vaccine strains:
+List all 42 vaccine strain names:
 
 ```bash
 predac-h5 vaccines
 ```
 
-Filter the list or display vaccine metadata:
-
-```bash
-predac-h5 vaccines --details --subtype H5N8
-predac-h5 vaccines --details --clade 2.3.4.4b
-```
-
-View model information or command-line help:
-
-```bash
-predac-h5 model-info
-predac-h5 run --help
-```
+For all available parameters, run `predac-h5 run --help`.
 
 ## Input
 
