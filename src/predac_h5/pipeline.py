@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -36,17 +35,29 @@ from .plotting import (
     plot_reference_fraction,
 )
 from .report import write_csv, write_json
+from .resources import ASSET_DIR
 from .tree import build_phyml_tree, draw_tree, find_phyml, write_newick
 from .web_report import write_report
 
 DEFAULT_VACCINES = "A/Vietnam/1203/2004,A/Vietnam/1194/2004"
+OUTPUT_FILES = (
+    "report.html", "inputs/queries.fasta", "data/aligned_sequences.fasta",
+    "data/network.graphml", "data/all_relationships.graphml", "data/tree.nwk",
+    "data/run_summary.json", "tables/closest_vaccine.csv",
+    "tables/top_vaccine_candidates.csv", "tables/all_query_vaccine_scores.csv",
+    "tables/antigenic_pairs.csv", "tables/reference_summary.csv",
+    *(
+        f"figures/{name}.{ext}"
+        for name in ("network", "closest_vaccine", "reference_fraction", "tree")
+        for ext in ("png", "svg")
+    ),
+)
 
 
 def run_batch(
     input_path: str | Path,
-    output_root: str | Path = "results",
+    output_dir: str | Path = "results",
     *,
-    name: str | None = None,
     vaccines: str | None = None,
     top_candidates: int = 5,
     prealigned: bool = False,
@@ -56,20 +67,25 @@ def run_batch(
     overwrite: bool = False,
 ) -> Path:
     input_path = Path(input_path).expanduser().resolve()
-    output_root = Path(output_root).expanduser().resolve()
-    run_name = name or datetime.now().strftime("%Y%m%d-%H%M%S")
-    if (
-        run_name in {".", ".."}
-        or Path(run_name).name != run_name
-        or any(character in run_name for character in "\\/:*?\"<>|")
-    ):
-        raise ValueError("run name must be a plain file name")
-    run_dir = output_root / run_name
-    if run_dir.exists():
-        if not overwrite:
-            raise FileExistsError(
-                f"result directory already exists: {run_dir}; use --overwrite"
-            )
+    run_dir = Path(output_dir).expanduser().resolve()
+    run_name = run_dir.name or "results"
+    output_files = [run_dir / path for path in OUTPUT_FILES]
+    output_files.extend(
+        run_dir / "assets" / asset.name
+        for asset in ASSET_DIR.iterdir()
+        if asset.is_file()
+    )
+    if input_path in output_files:
+        raise ValueError("input file conflicts with an output file")
+    conflicts = [
+        path for path in output_files if path.exists() or path.is_symlink()
+    ]
+    if conflicts and not overwrite:
+        raise FileExistsError(
+            f"output file already exists: {conflicts[0]}; use -f to replace results"
+        )
+    if any(path.is_dir() for path in conflicts):
+        raise IsADirectoryError("an output file path is an existing directory")
 
     queries = read_queries(input_path)
     if top_candidates < 1:
@@ -130,8 +146,9 @@ def run_batch(
     data_dir = run_dir / "data"
     figures_dir = run_dir / "figures"
     inputs_dir = run_dir / "inputs"
-    if run_dir.exists():
-        shutil.rmtree(run_dir)
+    if overwrite:
+        for path in conflicts:
+            path.unlink()
     for directory in (tables_dir, data_dir, figures_dir, inputs_dir):
         directory.mkdir(parents=True, exist_ok=True)
 

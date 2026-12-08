@@ -77,8 +77,6 @@ predac-h5 run -h
 
 - `-i`: Input FASTA, CSV or TSV file containing HA1 sequences.
 - `-o`: Output directory. Default: `results`.
-- `-n`: Name of the result folder. By default, the current date and time
-  are used.
 - `-v`: Select the vaccine strains for antigenic variant analysis.
   Provide comma-separated names, or use `all` for all vaccine strains.
   The default is `A/Vietnam/1203/2004,A/Vietnam/1194/2004`.
@@ -93,21 +91,21 @@ included in the pairwise analysis.
 Run the example with the default vaccine strains:
 
 ```bash
-predac-h5 run -i examples/example_queries.fasta -o results -n demo
+predac-h5 run -i examples/example_queries.fasta -o results
 ```
 
-Open `results/demo/report.html` to view the results.
+Open `results/report.html` to view the results.
 
 Select vaccine strains by name:
 
 ```bash
-predac-h5 run -i examples/example_queries.fasta -n selected -v "A/Hubei/1/2010,A/Anhui/1/2005"
+predac-h5 run -i examples/example_queries.fasta -o results -v "A/Hubei/1/2010,A/Anhui/1/2005"
 ```
 
 Include all vaccine strains in the pairwise analysis:
 
 ```bash
-predac-h5 run -i examples/example_queries.fasta -n all-vaccines -v all
+predac-h5 run -i examples/example_queries.fasta -o results -v all
 ```
 
 List all vaccine strain names:
@@ -116,7 +114,8 @@ List all vaccine strain names:
 predac-h5 vaccines
 ```
 
-For all available parameters, run `predac-h5 run -h`.
+If output files already exist, use `-f` to replace them or choose another
+output directory with `-o`. For all available parameters, run `predac-h5 run -h`.
 
 ## Input
 
@@ -134,7 +133,7 @@ CSV and TSV input require `name` and `sequence` columns. The aliases `id`,
 
 ## Output
 
-Each run is written to `results/<run-name>/`:
+Each run is written to `results/`:
 
 ```text
 report.html
@@ -185,14 +184,14 @@ subtype, clade and provenance information. See
 
 ```bash
 pytest
-predac-h5 run -i examples/example_queries.fasta -o tmp/predac-h5-test -n smoke
+predac-h5 run -i examples/example_queries.fasta -o tmp/predac-h5-test
 ```
 
 To use an existing PhyML executable outside Conda:
 
 ```bash
 export PREDAC_H5_PHYML=/path/to/phyml
-predac-h5 run -i examples/example_queries.fasta -o results -n demo
+predac-h5 run -i examples/example_queries.fasta -o results
 ```
 
 ## Citation

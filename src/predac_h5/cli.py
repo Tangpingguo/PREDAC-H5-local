@@ -16,7 +16,6 @@ def _run(args: argparse.Namespace) -> int:
     run_dir = run_batch(
         args.input,
         args.output_dir,
-        name=args.name,
         vaccines=args.vaccines,
         top_candidates=args.top_candidates,
         prealigned=args.prealigned,
@@ -89,11 +88,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-o",
         "--output-dir",
         default="results",
-        help="root output directory (default: results)",
-    )
-    run_parser.add_argument(
-        "-n", "--name",
-        help="run name; defaults to a timestamp",
+        help="output directory (default: results)",
     )
     run_parser.add_argument(
         "-v", "--vaccines",
@@ -132,7 +127,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "-f", "--overwrite",
         action="store_true",
-        help="replace an existing result directory",
+        help="replace existing result files",
     )
     run_parser.set_defaults(handler=_run)
 

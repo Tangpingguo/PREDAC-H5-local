@@ -23,8 +23,7 @@ class _LinkCollector(HTMLParser):
 def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
     run_dir = run_batch(
         "examples/example_queries.fasta",
-        tmp_path,
-        name="example",
+        tmp_path / "example",
         vaccines="A/Turkey/Turkey/1/2005,A/Vietnam/1203/2004",
         phyml_executable=fake_phyml,
     )
@@ -99,8 +98,7 @@ def test_batch_writes_report_tables_and_figures(tmp_path, fake_phyml):
 def test_skip_tree_mode_has_no_broken_tree_link(tmp_path):
     run_dir = run_batch(
         "examples/example_queries.fasta",
-        tmp_path,
-        name="no-tree",
+        tmp_path / "no-tree",
         vaccines="A/Turkey/Turkey/1/2005",
         skip_tree=True,
     )
@@ -111,6 +109,29 @@ def test_skip_tree_mode_has_no_broken_tree_link(tmp_path):
     report = (run_dir / "report.html").read_text(encoding="utf-8")
     assert "data/tree.nwk" not in report
     assert "figures/tree.png" not in report
+
+
+def test_existing_output_directory_is_safe_to_reuse(tmp_path):
+    output_dir = tmp_path / "results"
+    output_dir.mkdir()
+    other_file = output_dir / "notes.txt"
+    other_file.write_text("keep this", encoding="utf-8")
+    (output_dir / "previous-run").mkdir()
+
+    run_dir = run_batch("examples/example_queries.fasta", output_dir, skip_tree=True)
+    assert run_dir == output_dir
+    assert (output_dir / "report.html").is_file()
+    assert other_file.read_text(encoding="utf-8") == "keep this"
+
+    with pytest.raises(FileExistsError, match="output file already exists"):
+        run_batch("examples/example_queries.fasta", output_dir, skip_tree=True)
+
+    stale_tree = output_dir / "data/tree.nwk"
+    stale_tree.write_text("stale", encoding="utf-8")
+    run_batch("examples/example_queries.fasta", output_dir, skip_tree=True, overwrite=True)
+    assert not stale_tree.exists()
+    assert other_file.read_text(encoding="utf-8") == "keep this"
+    assert (output_dir / "previous-run").is_dir()
 
 
 def test_csv_input_runs_without_tree(tmp_path):
@@ -124,7 +145,6 @@ def test_csv_input_runs_without_tree(tmp_path):
     run_dir = run_batch(
         input_path,
         tmp_path / "results",
-        name="csv",
         vaccines="A/Turkey/Turkey/1/2005",
         skip_tree=True,
     )
@@ -144,9 +164,8 @@ def test_missing_phyml_fails_before_writing_results(tmp_path, monkeypatch):
         run_batch(
             "examples/example_queries.fasta",
             output_root,
-            name="missing-phyml",
         )
-    assert not (output_root / "missing-phyml").exists()
+    assert not output_root.exists()
 
 
 @pytest.mark.parametrize(
@@ -157,8 +176,7 @@ def test_default_and_all_vaccines_are_used_in_pairwise_analysis(
 ):
     run_dir = run_batch(
         "examples/example_queries.fasta",
-        tmp_path,
-        name="vaccines",
+        tmp_path / "vaccines",
         vaccines=selection,
         skip_tree=True,
     )

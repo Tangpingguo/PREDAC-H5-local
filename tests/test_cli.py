@@ -34,16 +34,21 @@ def test_run_short_options_reach_pipeline(monkeypatch, capsys):
 
     def fake_run(input_path, output_dir, **kwargs):
         calls.append((input_path, output_dir, kwargs))
-        return Path(output_dir) / kwargs["name"]
+        return Path(output_dir)
 
     monkeypatch.setattr(cli, "run_batch", fake_run)
     assert main([
-        "run", "-i", "queries.fasta", "-o", "results", "-n", "test",
+        "run", "-i", "queries.fasta", "-o", "results",
         "-v", "all", "-s",
     ]) == 0
     input_path, output_dir, options = calls[0]
     assert (input_path, output_dir) == ("queries.fasta", "results")
-    assert options["name"] == "test"
     assert options["vaccines"] == "all"
     assert options["skip_tree"] is True
-    assert "results/test/report.html" in capsys.readouterr().out
+    assert "results/report.html" in capsys.readouterr().out
+
+
+def test_run_defaults_to_results_directory():
+    args = cli.build_parser().parse_args(["run", "-i", "queries.fasta"])
+    assert args.output_dir == "results"
+    assert not hasattr(args, "name")
