@@ -1,21 +1,24 @@
 cff-version: 1.2.0
-message: "Cite this software together with the PREDAC-H5 model publication."
+message: "If you use this software, please cite the manuscript below."
 title: "PREDAC-H5 local"
 version: 1.2.0
-date-released: 2026-11-25
+date-released: "2026-11-25"
 license: MIT
 type: software
 authors:
   - name: "PREDAC-H5 contributors"
-references:
-  - type: article
-    title: "PREDAC-H5: a user-friendly tool for the automated surveillance of antigenic variants for the HPAI H5N1 virus"
-    authors:
-      - family-names: Li
-        given-names: H.
-    journal: "Infection, Genetics and Evolution"
-    volume: 28
-    start: 62
-    end: 63
-    year: 2014
-    doi: "10.1016/j.meegid.2014.08.030"
+preferred-citation:
+  type: article
+  title: "Improved prediction of HPAI H5Nx antigenic variation and local batch analysis with PREDAV-H5 2.0"
+  authors:
+    - family-names: Tang
+      given-names: Zhiping
+    - family-names: Hu
+      given-names: Yixuan
+    - family-names: Yang
+      given-names: Peng
+    - family-names: Feng
+      given-names: Zhaomin
+    - family-names: Peng
+      given-names: Yousong
+  status: in-preparation

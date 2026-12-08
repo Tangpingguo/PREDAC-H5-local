@@ -181,6 +181,8 @@ covered by their own notices in `THIRD_PARTY_NOTICES.txt`.
 
 ## Citation
 
-If you use the model or bundled reference sequences, cite the PREDAC-H5
-publication and original sequence data providers, and record the software
-version used for the analysis. See `CITATION.cff`.
+If you use this software, please cite:
+
+Zhiping Tang, Yixuan Hu, Peng Yang, Zhaomin Feng, Yousong Peng. Improved
+prediction of HPAI H5Nx antigenic variation and local batch analysis with
+PREDAV-H5 2.0. Manuscript in preparation.
