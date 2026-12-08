@@ -73,34 +73,85 @@ predac-h5 run --help
 
 ## Usage
 
-```bash
-predac-h5 run \
-  --input examples/example_queries.fasta \
-  --output-dir results \
-  --name demo
+### Command
+
+```text
+predac-h5 run --input INPUT [options]
 ```
 
-Open `results/demo/report.html`.
+### Run parameters
 
-Without `--vaccines`, the pairwise analysis uses A/Vietnam/1203/2004 and
-A/Vietnam/1194/2004 as reference vaccines. Use `--vaccines` with a
-comma-separated list to select other vaccine strains, or use `--vaccines all`
-to include all 42. Use `--vaccines auto` to select closest vaccines as context
-references (up to eight). Every query is compared against all 42 vaccines
-when identifying its closest vaccine, regardless of the context selection.
+| Parameter | Description | Default |
+|---|---|---|
+| `-i, --input INPUT` | Input FASTA file or CSV/TSV file containing HA1 sequences. Required. | — |
+| `-o, --output-dir DIR` | Parent directory for result folders. | `results` |
+| `--name NAME` | Name of the result folder. | Current date and time |
+| `--vaccines STRAINS` | Vaccine reference strains included in pairwise analysis, network and tree. Accepts comma-separated strain names, `all` or `auto`; see below. | `A/Vietnam/1203/2004,A/Vietnam/1194/2004` |
+| `--top-candidates N` | Number of ranked vaccine candidates reported for each query in `top_vaccine_candidates.csv`. | `5` |
+| `--prealigned` | Use input sequences already aligned to the 320-column query coordinate system. | Align inputs automatically |
+| `--skip-tree` | Skip phylogenetic tree generation. | Generate a tree when possible |
+| `--phyml PATH` | Path to the PhyML executable used to build the tree. | `PREDAC_H5_PHYML`, then `phyml` on `PATH` |
+| `--max-network-nodes N` | Maximum nodes used to render the network in the report and figure. | `120` |
+| `--overwrite` | Replace an existing result folder with the same name. | Stop if the folder exists |
+| `-h, --help` | Show the available run parameters. | — |
+
+The `--vaccines` parameter controls the vaccine references included alongside
+query sequences in pairwise analysis:
+
+- A comma-separated list selects specific vaccine strains.
+- `all` includes all 42 vaccine strains.
+- `auto` selects the closest vaccines for the queries, up to eight strains.
+
+For closest-vaccine ranking, every query is compared with all 42 vaccine
+strains regardless of the `--vaccines` selection. When the network exceeds
+`--max-network-nodes`, the interactive report does not render it and the static
+figure shows a subset; the complete network data remain available as GraphML.
 
 There is no fixed limit on the number of query sequences. Pairwise analysis
 scales quadratically, so large batches require more memory and processing time.
-Use `--skip-tree` when a tree is not required. Tree generation
-requires PhyML, which is included in the Conda environment. Use `--phyml PATH`
-or `PREDAC_H5_PHYML` to select an existing executable.
+PhyML is required for tree generation and is included in the Conda environment.
+Use `--skip-tree` if a tree is not needed.
 
-List all 42 vaccine strain names with `predac-h5 vaccines`. Other commands:
+### Examples
+
+Run the example using the default vaccine references:
+
+```bash
+predac-h5 run --input examples/example_queries.fasta --output-dir results --name demo
+```
+
+Open `results/demo/report.html` to view the results.
+
+Select specific vaccine references:
+
+```bash
+predac-h5 run --input examples/example_queries.fasta --name selected --vaccines "A/Hubei/1/2010,A/Anhui/1/2005"
+```
+
+Include all 42 vaccine strains in pairwise analysis:
+
+```bash
+predac-h5 run --input examples/example_queries.fasta --name all-vaccines --vaccines all
+```
+
+### Other commands
+
+List the names of all 42 vaccine strains:
 
 ```bash
 predac-h5 vaccines
+```
+
+Filter the list or display vaccine metadata:
+
+```bash
 predac-h5 vaccines --details --subtype H5N8
 predac-h5 vaccines --details --clade 2.3.4.4b
+```
+
+View model information or command-line help:
+
+```bash
 predac-h5 model-info
 predac-h5 run --help
 ```
