@@ -1,10 +1,11 @@
 # PREDAC-H5 local
 
-PREDAC-H5 local supports batch input of HA1 protein sequences from H5Nx
-influenza viruses, including H5N1, H5N2, H5N6 and H5N8. It uses the
-PREDAC-H5 2.0 random forest model to predict pairwise antigenic relationships
-among the input sequences and selected reference strains, identifying each
-pair as antigenically similar or an antigenic variant.
+PREDAC-H5 local is a batch analysis tool for predicting antigenic variation
+among H5Nx influenza viruses based on their HA1 protein sequences. It supports
+sequences from H5N1, H5N2, H5N6 and H5N8 viruses and uses the PREDAC-H5 2.0
+random forest model to predict pairwise antigenic relationships among input
+sequences and selected reference strains, classifying each pair as
+antigenically similar or an antigenic variant.
 
 ## Features
 
