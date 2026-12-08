@@ -73,7 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="predac-h5",
         description="Local batch prediction of H5Nx antigenic variants.",
     )
-    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument("-V", "--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     run_parser = subparsers.add_parser(
@@ -92,45 +92,45 @@ def build_parser() -> argparse.ArgumentParser:
         help="root output directory (default: results)",
     )
     run_parser.add_argument(
-        "--name",
+        "-n", "--name",
         help="run name; defaults to a timestamp",
     )
     run_parser.add_argument(
-        "--vaccines",
+        "-v", "--vaccines",
         help=(
             "comma-separated vaccine strains, 'all', or 'auto' "
             "(default: A/Vietnam/1203/2004,A/Vietnam/1194/2004)"
         ),
     )
     run_parser.add_argument(
-        "--top-candidates",
+        "-k", "--top-candidates",
         type=int,
         default=5,
         help="number of nearest vaccines retained per query",
     )
     run_parser.add_argument(
-        "--prealigned",
+        "-p", "--prealigned",
         action="store_true",
         help="require inputs to be pre-aligned to 320 aa",
     )
     run_parser.add_argument(
-        "--skip-tree",
+        "-s", "--skip-tree",
         action="store_true",
         help="skip phylogenetic tree generation",
     )
     run_parser.add_argument(
-        "--phyml",
+        "-P", "--phyml",
         metavar="PATH",
         help="path to PhyML; defaults to PREDAC_H5_PHYML or PATH",
     )
     run_parser.add_argument(
-        "--max-network-nodes",
+        "-m", "--max-network-nodes",
         type=int,
         default=120,
         help="maximum nodes in the rendered network",
     )
     run_parser.add_argument(
-        "--overwrite",
+        "-f", "--overwrite",
         action="store_true",
         help="replace an existing result directory",
     )
@@ -151,16 +151,16 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _add_catalogue_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
-        "--details",
+        "-d", "--details",
         action="store_true",
         help="show subtype, clade, provenance and vaccine status",
     )
     parser.add_argument(
-        "--subtype",
+        "-s", "--subtype",
         help="restrict output to one subtype, for example H5N1",
     )
     parser.add_argument(
-        "--clade",
+        "-c", "--clade",
         help="restrict output to one exact clade value",
     )
 

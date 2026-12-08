@@ -4,7 +4,7 @@ This package includes:
 
 - the serialized PREDAC-H5 2.0 random forest classifier;
 - 128 selected HA1 site features;
-- 42 vaccine reference strains in a curated H5Nx sequence catalogue;
+- vaccine reference strains in a curated H5Nx sequence catalogue;
 - alignment templates derived from the reference set.
 
 The code is released under the MIT License. Sequence records, labels and the

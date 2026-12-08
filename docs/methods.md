@@ -25,7 +25,7 @@ Queries are globally aligned to the bundled template using BLOSUM62 and
 projected onto its 320 columns. The model pair representation has 324 columns,
 so the final four query columns are gap-padded internally. Active references
 are already aligned to 324 columns and are not truncated. With
-`--prealigned`, a 320-column query is used without realignment.
+`-p`, a 320-column query is used without realignment.
 
 This is a local alignment implementation, not a recreation of the PHP and
 MUSCLE service. Predictions from pre-aligned sequences are directly comparable
@@ -33,7 +33,7 @@ to the web service.
 
 ## Closest vaccine
 
-Every query is compared with all 42 active vaccine strains. Candidates are
+Every query is compared with all available vaccine strains. Candidates are
 ordered by:
 
 1. variant probability, ascending;
@@ -42,12 +42,12 @@ ordered by:
 
 The first candidate is reported as the closest vaccine.
 
-The reference set contains 42 vaccine strains, with subtype, clade and
+The reference set contains vaccine strains, with subtype, clade and
 provenance information. The default context consists of A/Vietnam/1203/2004
-and A/Vietnam/1194/2004. Use `--vaccines all` to include all 42 in the
+and A/Vietnam/1194/2004. Use `-v all` to include all vaccine strains in the
 pairwise context analysis, an explicit comma-separated list to select strains,
-or `--vaccines auto` for up to eight closest vaccines. Candidate ranking always
-compares every query against all 42 vaccines.
+or `-v auto` for up to eight closest vaccines. Candidate ranking always
+compares every query against all vaccine strains.
 
 ## Tree and network
 
@@ -57,7 +57,7 @@ while `all_relationships.graphml` retains every scored pair.
 
 The tree follows the website method and requires PhyML. A missing executable
 is reported as an error; it is never silently replaced by a different tree
-method. Use `--skip-tree` when a tree is not required.
+method. Use `-s` when a tree is not required.
 
 ## Catalogue terminology
 

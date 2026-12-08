@@ -2,7 +2,7 @@
 
 ## Vaccine references
 
-The analysis provides 42 curated vaccine strains as references. Source records,
+The analysis provides curated vaccine strains as references. Source records,
 name mappings and provenance information are retained for scientific traceability.
 
 ## Packaged files
@@ -19,9 +19,9 @@ name mappings and provenance information are retained for scientific traceabilit
 
 ```bash
 predac-h5 vaccines
-predac-h5 vaccines --details
-predac-h5 vaccines --details --subtype H5N8
-predac-h5 vaccines --details --clade 2.3.4.4b
+predac-h5 vaccines -d
+predac-h5 vaccines -d -s H5N8
+predac-h5 vaccines -d -c 2.3.4.4b
 ```
 
 Rebuild the generated files from the curated table, curated FASTA, archived

@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import predac_h5.cli as cli
 from predac_h5.cli import main
 
 
@@ -24,3 +27,23 @@ def test_vaccines_cli_filters_metadata(capsys):
     assert len(lines) == 3
     assert all(line.split("\t")[1] == "H5N8" for line in lines[1:])
     assert all(line.split("\t")[3] == "1" for line in lines[1:])
+
+
+def test_run_short_options_reach_pipeline(monkeypatch, capsys):
+    calls = []
+
+    def fake_run(input_path, output_dir, **kwargs):
+        calls.append((input_path, output_dir, kwargs))
+        return Path(output_dir) / kwargs["name"]
+
+    monkeypatch.setattr(cli, "run_batch", fake_run)
+    assert main([
+        "run", "-i", "queries.fasta", "-o", "results", "-n", "test",
+        "-v", "all", "-s",
+    ]) == 0
+    input_path, output_dir, options = calls[0]
+    assert (input_path, output_dir) == ("queries.fasta", "results")
+    assert options["name"] == "test"
+    assert options["vaccines"] == "all"
+    assert options["skip_tree"] is True
+    assert "results/test/report.html" in capsys.readouterr().out

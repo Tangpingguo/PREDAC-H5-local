@@ -12,7 +12,7 @@
 | `amino_acid_differences` | Non-gap amino acid substitutions |
 | `substitutions` | Substitutions formatted as `reference_position_query` |
 
-The closest vaccine is selected from the 42 active vaccine records.
+The closest vaccine is selected from the available vaccine strains.
 
 ## `tables/all_query_vaccine_scores.csv`
 
