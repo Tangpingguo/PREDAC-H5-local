@@ -119,17 +119,11 @@ output directory with `-o`. For all available parameters, run `predac-h5 run -h`
 
 ## Input
 
-FASTA input may contain multiple H5Nx HA1 sequences. By default, input gaps
-are removed and each sequence is aligned to the packaged HA1 template with a
-BLOSUM62 global alignment before being mapped to the 320-column query
-coordinate system. The model consumes 324 columns internally; the final four
-query columns are gap-padded after alignment. Bundled references retain their
-native 324-column alignment. Use `-p` when the query is already
-valid in the 320-column coordinate system and should be used without
-realignment.
+Input files can contain multiple H5Nx HA1 protein sequences in FASTA, CSV or
+TSV format. By default, sequences are aligned automatically before analysis.
 
-CSV and TSV input require `name` and `sequence` columns. The aliases `id`,
-`sequence_id`, `seq`, and `ha1` are also accepted.
+CSV and TSV files require a `name` column (or `id` / `sequence_id`) and a
+`sequence` column (or `seq` / `ha1`).
 
 ## Output
 
