@@ -10,8 +10,7 @@ antigenically similar or an antigenic variant.
 ## Features
 
 - Batch prediction for FASTA or CSV input.
-- Comparison against 42 vaccine strains in a 190-record H5Nx reference
-  catalogue.
+- Comparison against 42 curated representative vaccine strains.
 - H5N1, H5N2, H5N6 and H5N8 subtype, clade and provenance information.
 - Closest vaccine, predicted probability, odds ratio, relationship and amino
   acid substitutions for every query.
@@ -65,7 +64,7 @@ Without `--vaccines`, the closest vaccine identified for each query is used
 as the context reference. Use `--vaccines all` to include all 42 vaccine
 strains in the pairwise analysis.
 
-The full 190-record catalogue can be used for network, pairwise and tree
+The full reference catalogue can be used for network, pairwise and tree
 analysis with `--references all` or a comma-separated list. Explicit
 `--references` selections take precedence over `--vaccines` when both are
 supplied.
@@ -147,10 +146,10 @@ H5 HA1 reference panel maintained by PREDAC-H5.
 
 ## Reference catalogue
 
-The current H5Nx reference catalogue contains 190 strains, including 42
-vaccine strains, covering H5N1, H5N2, H5N6 and H5N8. The catalogue includes
-subtype, clade and provenance information. See `docs/reference_catalogue.md`
-for counts, file schemas and the rebuild command.
+The H5Nx reference catalogue includes 42 curated representative vaccine
+strains and additional reference strains, covering H5N1, H5N2, H5N6 and H5N8.
+The catalogue includes subtype, clade and provenance information. See
+`docs/reference_catalogue.md` for file schemas and the rebuild command.
 
 ## Testing
 
