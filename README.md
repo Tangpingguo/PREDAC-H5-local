@@ -174,6 +174,11 @@ pytest
 predac-h5 run -i examples/example_queries.fasta -o tmp/predac-h5-test
 ```
 
+## License
+
+The project code uses the MIT License. Bundled third-party components are
+covered by their own notices in `THIRD_PARTY_NOTICES.txt`.
+
 ## Citation
 
 If you use the model or bundled reference sequences, cite the PREDAC-H5
